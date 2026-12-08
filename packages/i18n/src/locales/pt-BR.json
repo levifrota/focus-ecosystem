@@ -1,0 +1,187 @@
+{
+  "app": { "name": "Focus" },
+  "nav": {
+    "main": "Navegação principal",
+    "skipToContent": "Pular para o conteúdo principal",
+    "timer": "Timer",
+    "tasks": "Tarefas",
+    "habits": "Hábitos",
+    "blocklists": "Listas de bloqueio",
+    "settings": "Configurações"
+  },
+  "common": {
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "add": "Adicionar",
+    "loading": "Carregando",
+    "offline": "Você está offline. As alterações serão sincronizadas quando a conexão voltar."
+  },
+  "auth": {
+    "signIn": "Entrar",
+    "signUp": "Criar conta",
+    "signOut": "Sair",
+    "email": "E-mail",
+    "password": "Senha",
+    "google": "Continuar com o Google",
+    "error": "Não foi possível entrar. Verifique os dados e tente novamente."
+  },
+  "timer": {
+    "title": "Timer de foco",
+    "start": "Iniciar foco",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "stop": "Parar",
+    "remaining": "{time} restantes",
+    "mode": {
+      "label": "Tipo de sessão",
+      "pomodoro": "Pomodoro",
+      "deepWork": "Trabalho profundo"
+    },
+    "phase": {
+      "focus": "Foco",
+      "shortBreak": "Pausa curta",
+      "longBreak": "Pausa longa"
+    },
+    "status": {
+      "idle": "Pronto",
+      "running": "Em andamento",
+      "paused": "Pausado"
+    },
+    "cycle": "Ciclo {current} de {total}",
+    "conflict": "Outro dispositivo alterou a sessão ao mesmo tempo. Tente novamente.",
+    "blocklist": {
+      "label": "Lista de bloqueio",
+      "none": "Nenhuma"
+    },
+    "blocking": {
+      "active": "Bloqueio ativado",
+      "inactive": "Bloqueio desativado"
+    },
+    "blockMode": {
+      "label": "Bloqueio",
+      "strict": "Rígido",
+      "mindful": "Pausa consciente",
+      "off": "Desligado"
+    },
+    "devices": "Ativo em {count} dispositivo | Ativo em {count} dispositivos"
+  },
+  "announce": {
+    "started": "Sessão de foco iniciada por {minutes} minutos.",
+    "paused": "Sessão pausada.",
+    "resumed": "Sessão retomada.",
+    "stopped": "Sessão encerrada.",
+    "minutesLeft": "Falta {count} minuto | Faltam {count} minutos",
+    "phaseEnded": {
+      "focus": "Foco concluído. Hora de uma pausa.",
+      "shortBreak": "Pausa encerrada. De volta ao foco.",
+      "longBreak": "Pausa longa encerrada. Sessão concluída."
+    }
+  },
+  "tasks": {
+    "title": "Tarefas",
+    "new": "Nova tarefa",
+    "estimate": "Estimativa em pomodoros",
+    "progress": "{done} de {total} pomodoros",
+    "complete": "Marcar como concluída",
+    "empty": "Nenhuma tarefa ainda. Adicione uma para começar.",
+    "focusOn": "Focar nesta tarefa",
+    "titleLabel": "Título da tarefa",
+    "addButton": "Adicionar tarefa",
+    "deleteLabel": "Excluir tarefa: {title}",
+    "doneLabel": "Marcar como concluída: {title}",
+    "statusDone": "Concluída"
+  },
+  "habits": {
+    "title": "Hábitos",
+    "new": "Novo hábito",
+    "target": {
+      "label": "Regra de conclusão",
+      "manual": "Manual",
+      "focusMinutes": "Minutos de foco por dia",
+      "sessions": "Sessões de foco por dia"
+    },
+    "streak": "Sequência de {count} dia | Sequência de {count} dias",
+    "auto": "Concluído automaticamente",
+    "empty": "Nenhum hábito ainda. Adicione um para iniciar uma sequência.",
+    "nameLabel": "Nome do hábito",
+    "valueLabel": "Meta diária",
+    "addButton": "Adicionar hábito",
+    "deleteLabel": "Excluir hábito: {name}",
+    "todayDone": "Concluído hoje",
+    "todayOpen": "Ainda não concluído",
+    "markDone": "Concluir hoje: {name}",
+    "undo": "Desfazer hoje: {name}"
+  },
+  "blocklists": {
+    "title": "Listas de bloqueio",
+    "new": "Nova lista de bloqueio",
+    "domains": "Sites",
+    "apps": "Aplicativos Android",
+    "domainHint": "Um domínio por linha, por exemplo exemplo.com",
+    "empty": "Nenhuma lista de bloqueio ainda.",
+    "nameLabel": "Nome",
+    "packagesHint": "Um pacote Android por linha, por exemplo com.exemplo.app",
+    "save": "Salvar lista de bloqueio",
+    "invalid": "Estas entradas não são domínios válidos: {list}",
+    "counts": "{domains} sites, {apps} aplicativos",
+    "editLabel": "Editar lista de bloqueio: {name}",
+    "deleteLabel": "Excluir lista de bloqueio: {name}",
+    "defaultMode": "Modo de bloqueio padrão"
+  },
+  "extension": {
+    "signInHint": "Crie sua conta no aplicativo web do Focus e depois entre aqui.",
+    "blockingSites": "Bloqueando {count} site neste navegador | Bloqueando {count} sites neste navegador",
+    "notBlocking": "Nenhum site está bloqueado neste navegador agora.",
+    "openOptions": "Configurações",
+    "signedInAs": "Conectado como {email}"
+  },
+  "blocked": {
+    "title": "Este site está bloqueado durante sua sessão de foco",
+    "description": "{domain} está na sua lista de bloqueio. Ele voltará a ficar disponível quando a fase de foco terminar.",
+    "remaining": "Tempo de foco restante: {time}",
+    "goBack": "Voltar",
+    "mindful": {
+      "prompt": "Respire fundo. É isso mesmo que você quer fazer agora?",
+      "wait": "Você poderá continuar em {seconds} segundos",
+      "ready": "Agora você pode continuar.",
+      "continue": "Continuar para {domain} por 5 minutos",
+      "breathIn": "Inspire",
+      "breathOut": "Expire"
+    }
+  },
+  "settings": {
+    "title": "Configurações",
+    "language": "Idioma",
+    "theme": {
+      "label": "Tema de cores",
+      "system": "Seguir o sistema",
+      "light": "Claro",
+      "dark": "Escuro",
+      "protanopia": "Adaptado para protanopia",
+      "deuteranopia": "Adaptado para deuteranopia",
+      "tritanopia": "Adaptado para tritanopia",
+      "high-contrast": "Alto contraste"
+    },
+    "fontScale": {
+      "label": "Tamanho do texto",
+      "small": "Pequeno",
+      "default": "Padrão",
+      "large": "Grande",
+      "xlarge": "Extra grande"
+    },
+    "announcements": {
+      "label": "Anúncios do timer para leitor de tela",
+      "never": "Apenas início, pausa e fim",
+      "every": "A cada {minutes} minutos"
+    },
+    "durations": {
+      "focus": "Minutos de foco",
+      "shortBreak": "Minutos da pausa curta",
+      "longBreak": "Minutos da pausa longa",
+      "cycles": "Ciclos de foco antes da pausa longa",
+      "deepWork": "Minutos de trabalho profundo"
+    }
+  }
+}

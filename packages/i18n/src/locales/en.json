@@ -1,0 +1,187 @@
+{
+  "app": { "name": "Focus" },
+  "nav": {
+    "main": "Main navigation",
+    "skipToContent": "Skip to main content",
+    "timer": "Timer",
+    "tasks": "Tasks",
+    "habits": "Habits",
+    "blocklists": "Blocklists",
+    "settings": "Settings"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "loading": "Loading",
+    "offline": "You are offline. Changes will sync when you reconnect."
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "google": "Continue with Google",
+    "error": "Could not sign in. Check your details and try again."
+  },
+  "timer": {
+    "title": "Focus timer",
+    "start": "Start focus",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "remaining": "{time} remaining",
+    "mode": {
+      "label": "Session type",
+      "pomodoro": "Pomodoro",
+      "deepWork": "Deep work"
+    },
+    "phase": {
+      "focus": "Focus",
+      "shortBreak": "Short break",
+      "longBreak": "Long break"
+    },
+    "status": {
+      "idle": "Ready",
+      "running": "Running",
+      "paused": "Paused"
+    },
+    "cycle": "Cycle {current} of {total}",
+    "conflict": "Another device changed the session at the same time. Please try again.",
+    "blocklist": {
+      "label": "Blocklist",
+      "none": "None"
+    },
+    "blocking": {
+      "active": "Blocking is on",
+      "inactive": "Blocking is off"
+    },
+    "blockMode": {
+      "label": "Blocking",
+      "strict": "Strict",
+      "mindful": "Mindful pause",
+      "off": "Off"
+    },
+    "devices": "Active on {count} device | Active on {count} devices"
+  },
+  "announce": {
+    "started": "Focus session started for {minutes} minutes.",
+    "paused": "Session paused.",
+    "resumed": "Session resumed.",
+    "stopped": "Session stopped.",
+    "minutesLeft": "{count} minute left | {count} minutes left",
+    "phaseEnded": {
+      "focus": "Focus complete. Time for a break.",
+      "shortBreak": "Break over. Back to focus.",
+      "longBreak": "Long break over. Session complete."
+    }
+  },
+  "tasks": {
+    "title": "Tasks",
+    "new": "New task",
+    "estimate": "Pomodoro estimate",
+    "progress": "{done} of {total} pomodoros",
+    "complete": "Mark as done",
+    "empty": "No tasks yet. Add one to get started.",
+    "focusOn": "Focus on this task",
+    "titleLabel": "Task title",
+    "addButton": "Add task",
+    "deleteLabel": "Delete task: {title}",
+    "doneLabel": "Mark as done: {title}",
+    "statusDone": "Done"
+  },
+  "habits": {
+    "title": "Habits",
+    "new": "New habit",
+    "target": {
+      "label": "Completion rule",
+      "manual": "Manual",
+      "focusMinutes": "Focus minutes per day",
+      "sessions": "Focus sessions per day"
+    },
+    "streak": "{count} day streak | {count} days streak",
+    "auto": "Completed automatically",
+    "empty": "No habits yet. Add one to start a streak.",
+    "nameLabel": "Habit name",
+    "valueLabel": "Daily goal",
+    "addButton": "Add habit",
+    "deleteLabel": "Delete habit: {name}",
+    "todayDone": "Done today",
+    "todayOpen": "Not done yet",
+    "markDone": "Mark done today: {name}",
+    "undo": "Undo today: {name}"
+  },
+  "blocklists": {
+    "title": "Blocklists",
+    "new": "New blocklist",
+    "domains": "Websites",
+    "apps": "Android apps",
+    "domainHint": "One domain per line, for example example.com",
+    "empty": "No blocklists yet.",
+    "nameLabel": "Name",
+    "packagesHint": "One Android package per line, for example com.example.app",
+    "save": "Save blocklist",
+    "invalid": "These entries are not valid domains: {list}",
+    "counts": "{domains} websites, {apps} apps",
+    "editLabel": "Edit blocklist: {name}",
+    "deleteLabel": "Delete blocklist: {name}",
+    "defaultMode": "Default blocking mode"
+  },
+  "extension": {
+    "signInHint": "Create your account in the Focus web app, then sign in here.",
+    "blockingSites": "Blocking {count} site on this browser | Blocking {count} sites on this browser",
+    "notBlocking": "No sites are blocked on this browser right now.",
+    "openOptions": "Settings",
+    "signedInAs": "Signed in as {email}"
+  },
+  "blocked": {
+    "title": "This site is blocked during your focus session",
+    "description": "{domain} is on your blocklist. It will be available again when your focus phase ends.",
+    "remaining": "Focus time left: {time}",
+    "goBack": "Go back",
+    "mindful": {
+      "prompt": "Take a breath. Is this what you want to do right now?",
+      "wait": "You can continue in {seconds} seconds",
+      "ready": "You can continue now.",
+      "continue": "Continue to {domain} for 5 minutes",
+      "breathIn": "Breathe in",
+      "breathOut": "Breathe out"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": {
+      "label": "Color theme",
+      "system": "Follow system",
+      "light": "Light",
+      "dark": "Dark",
+      "protanopia": "Protanopia friendly",
+      "deuteranopia": "Deuteranopia friendly",
+      "tritanopia": "Tritanopia friendly",
+      "high-contrast": "High contrast"
+    },
+    "fontScale": {
+      "label": "Text size",
+      "small": "Small",
+      "default": "Default",
+      "large": "Large",
+      "xlarge": "Extra large"
+    },
+    "announcements": {
+      "label": "Screen reader timer announcements",
+      "never": "Only start, pause and end",
+      "every": "Every {minutes} minutes"
+    },
+    "durations": {
+      "focus": "Focus minutes",
+      "shortBreak": "Short break minutes",
+      "longBreak": "Long break minutes",
+      "cycles": "Focus cycles before long break",
+      "deepWork": "Deep work minutes"
+    }
+  }
+}
