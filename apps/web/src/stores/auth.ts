@@ -4,12 +4,14 @@ import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut as fbSignOut,
   type User,
 } from 'firebase/auth';
 import { auth } from '../lib/firebase';
+import { nativeAuth } from '../native/nativeAuth';
 
 export const useAuthStore = defineStore('auth', () => {
   const user = shallowRef<User | null>(null);
@@ -40,10 +42,24 @@ export const useAuthStore = defineStore('auth', () => {
     ready,
     failed,
     signIn: (email: string, password: string) =>
-      attempt(() => signInWithEmailAndPassword(auth, email, password)),
+      attempt(async () => {
+        await nativeAuth.signIn(email, password);
+        await signInWithEmailAndPassword(auth, email, password);
+      }),
     signUp: (email: string, password: string) =>
-      attempt(() => createUserWithEmailAndPassword(auth, email, password)),
-    signInWithGoogle: () => attempt(() => signInWithPopup(auth, new GoogleAuthProvider())),
-    signOut: () => fbSignOut(auth),
+      attempt(async () => {
+        await nativeAuth.signUp(email, password);
+        await createUserWithEmailAndPassword(auth, email, password);
+      }),
+    signInWithGoogle: () =>
+      attempt(async () => {
+        const idToken = await nativeAuth.signInWithGoogle();
+        if (idToken) await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+        else await signInWithPopup(auth, new GoogleAuthProvider());
+      }),
+    signOut: async () => {
+      await nativeAuth.signOut().catch(() => {});
+      await fbSignOut(auth);
+    },
   };
 });

@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, watchEffect } from 'vue';
+import { computed, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, RouterView } from 'vue-router';
+import { FocusBlocker } from '@focus/capacitor-focus-blocker';
 import { LiveAnnouncer, useAnnouncer, usePreferencesStore, useTimerAnnouncements } from '@focus/ui';
 import { useAuthStore } from './stores/auth';
 import { useFocusStore } from './stores/focus';
 import { useProfileSync } from './composables/useProfileSync';
+import { buildUiConfig } from './native/uiConfig';
+import { isNative } from './native/platform';
 
 const { t } = useI18n();
 const auth = useAuthStore();
@@ -31,13 +34,23 @@ watchEffect(() => {
   document.documentElement.lang = preferences.prefs.locale;
 });
 
-const links = [
+const links = computed(() => [
   { name: 'timer', key: 'nav.timer' },
   { name: 'tasks', key: 'nav.tasks' },
   { name: 'habits', key: 'nav.habits' },
   { name: 'blocklists', key: 'nav.blocklists' },
+  ...(isNative() ? [{ name: 'android', key: 'nav.android' }] : []),
   { name: 'settings', key: 'nav.settings' },
-] as const;
+]);
+
+// The native block screen mirrors the user's theme, text size and language.
+if (isNative()) {
+  watch(
+    () => preferences.prefs,
+    (prefs) => void FocusBlocker.setUiConfig(buildUiConfig(prefs, window.matchMedia.bind(window))),
+    { immediate: true, deep: true },
+  );
+}
 </script>
 
 <template>

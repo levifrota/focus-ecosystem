@@ -13,6 +13,8 @@ playwright-report/
 *.local
 android/app/build/
 android/.gradle/
+.gradle/
+build/
 android/local.properties
 google-services.json
 *.keystore

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { parseDomainList, type BlockMode } from '@focus/core';
+import AppPicker from '../components/AppPicker.vue';
 import PageHeading from '../components/PageHeading.vue';
 import { useUserCollection } from '../composables/useUserCollection';
+import { isNative } from '../native/platform';
 
 interface Blocklist {
   name: string;
@@ -22,6 +24,11 @@ const createdAt = shallowRef(0);
 const name = shallowRef('');
 const domainsText = shallowRef('');
 const packagesText = shallowRef('');
+const native = isNative();
+const selectedPackages = computed({
+  get: () => packagesText.value.split('\n').map((p) => p.trim()).filter(Boolean),
+  set: (value: string[]) => (packagesText.value = value.join('\n')),
+});
 const defaultMode = shallowRef<BlockMode>('strict');
 const invalid = shallowRef<string[]>([]);
 
@@ -89,7 +96,8 @@ async function submit() {
         </template>
       </p>
     </div>
-    <div>
+    <AppPicker v-if="native" v-model="selectedPackages" />
+    <div v-else>
       <label for="bl-packages" class="mb-1 block font-semibold">{{ t('blocklists.apps') }}</label>
       <textarea
         id="bl-packages"
