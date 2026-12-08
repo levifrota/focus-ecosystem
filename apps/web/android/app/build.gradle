@@ -33,13 +33,6 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    buildTypes {
-        release {
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (secret('FOCUS_ANDROID_KEYSTORE_FILE')) signingConfig = signingConfigs.release
-        }
-    }
     signingConfigs {
         release {
             if (secret('FOCUS_ANDROID_KEYSTORE_FILE')) {
@@ -48,6 +41,13 @@ android {
                 keyAlias = secret('FOCUS_ANDROID_KEY_ALIAS')
                 keyPassword = secret('FOCUS_ANDROID_KEY_PASSWORD')
             }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (secret('FOCUS_ANDROID_KEYSTORE_FILE')) signingConfig = signingConfigs.release
         }
     }
 }

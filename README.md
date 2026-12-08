@@ -57,7 +57,7 @@ If an e2e run fails with `fetch failed`, a previous run left emulator processes 
 
 `apps/web` is wrapped with Capacitor; the Kotlin plugin in `packages/capacitor-focus-blocker` detects the foreground app (accessibility service, usage-access fallback), shows the strict or mindful block screen, and follows the shared session with the native Firestore SDK from a foreground service.
 
-1. Install the Android SDK (Android Studio or the command-line tools) and JDK 21.
+1. Install the Android SDK (Android Studio or the command-line tools) and JDK 21, and export `ANDROID_HOME` (or create `apps/web/android/local.properties` with `sdk.dir=...`).
 2. Create an Android app with id `app.focus.mobile` in the Firebase console and save its `google-services.json` at `apps/web/android/app/google-services.json` (git-ignored). Enable Email/Password and Google sign-in.
 3. Put the Firebase web settings and the optional release keystore details in `.env` (see `.env.example`).
 4. `pnpm --filter @focus/web android:debug` builds `apps/web/android/app/build/outputs/apk/debug/app-debug.apk`; `android:release` builds the signed release APK. Install it with `adb install` or by opening the file on the phone.

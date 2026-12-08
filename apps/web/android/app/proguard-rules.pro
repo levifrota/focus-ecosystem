@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Optional sign-in providers of the Firebase auth plugin that are not bundled.
+-dontwarn com.facebook.**
+
+# Capacitor instantiates the plugin by name and the manifest-declared components are reached reflectively.
+-keep class app.focus.blocker.** { *; }

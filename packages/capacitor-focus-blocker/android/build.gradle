@@ -38,7 +38,7 @@ android {
     sourceSets {
         main {
             // Pure policy logic lives in a JVM module so it can be unit tested without the Android SDK.
-            java.srcDirs += ['../policy-core/src/main/kotlin']
+            kotlin.srcDir('../policy-core/src/main/kotlin')
         }
     }
 }

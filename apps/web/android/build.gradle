@@ -9,6 +9,8 @@ buildscript {
     dependencies {
         classpath 'com.android.tools.build:gradle:9.4.1'
         classpath 'com.google.gms:google-services:4.6.0'
+        // Firebase 25 libraries are compiled with Kotlin 2.4 metadata, newer than the version AGP bundles.
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0'
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
