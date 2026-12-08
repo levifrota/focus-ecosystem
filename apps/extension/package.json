@@ -1,0 +1,38 @@
+{
+  "name": "@focus/extension",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "postinstall": "wxt prepare",
+    "test": "vitest run",
+    "e2e": "wxt build --mode development && playwright test",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@focus/core": "workspace:*",
+    "@focus/firebase": "workspace:*",
+    "@focus/i18n": "workspace:*",
+    "@focus/ui": "workspace:*",
+    "@focus/ui-tokens": "workspace:*",
+    "firebase": "^13.4.0",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.0",
+    "vue-i18n": "^11.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@wxt-dev/module-vue": "^1.0.3",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.8.3",
+    "vite": "^8.0.0",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.0.0",
+    "wxt": "^0.21.5"
+  }
+}

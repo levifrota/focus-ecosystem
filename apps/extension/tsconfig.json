@@ -1,0 +1,7 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve"
+  },
+  "include": [".wxt/wxt.d.ts", "entrypoints", "lib", "wxt.config.ts", "vitest.config.ts"]
+}

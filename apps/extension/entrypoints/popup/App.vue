@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import { browser } from 'wxt/browser';
+import { computed, onScopeDispose, shallowRef, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { createIdleSession, remainingMs, shouldBlock, type BlockMode, type SessionMode } from '@focus/core';
+import { ChoiceGroup, LiveAnnouncer, TimerDisplay, useAnnouncer, usePreferencesStore, useTimerAnnouncements } from '@focus/ui';
+import { useProfilePreferences } from '../../lib/bootstrap';
+import { send, useExtensionState } from '../../lib/useExtensionState';
+import type { FailureReason } from '../../lib/messages';
+import SignInForm from './SignInForm.vue';
+
+const { t } = useI18n();
+const state = useExtensionState();
+const preferences = usePreferencesStore();
+const { announce } = useAnnouncer();
+useProfilePreferences(state);
+
+const idle = createIdleSession('popup', Date.now());
+const session = computed(() => state.value.session ?? idle);
+
+const now = shallowRef(Date.now());
+const ticker = setInterval(() => (now.value = Date.now()), 1000);
+onScopeDispose(() => clearInterval(ticker));
+watch(session, () => (now.value = Date.now()));
+
+const remaining = computed(() => remainingMs(session.value, now.value));
+const blocking = computed(() => shouldBlock(session.value, now.value));
+const isIdle = computed(() => session.value.status === 'idle');
+
+useTimerAnnouncements({
+  session,
+  loaded: computed(() => state.value.session !== null),
+  remainingMs: remaining,
+  everyMin: computed(() => preferences.prefs.announceEveryMin),
+  say: (key, params, priority) =>
+    announce(typeof params.count === 'number' ? t(key, params, params.count) : t(key, params), priority),
+});
+
+const mode = shallowRef<SessionMode>('pomodoro');
+const blockMode = shallowRef<BlockMode>('strict');
+const blocklistId = shallowRef<string | null>(null);
+const failure = shallowRef<FailureReason | null>(null);
+
+const modeOptions = computed(() => [
+  { value: 'pomodoro' as SessionMode, label: t('timer.mode.pomodoro') },
+  { value: 'deepWork' as SessionMode, label: t('timer.mode.deepWork') },
+]);
+const blockOptions = computed(() =>
+  (['strict', 'mindful', 'off'] as BlockMode[]).map((value) => ({ value, label: t(`timer.blockMode.${value}`) })),
+);
+
+async function act(request: Parameters<typeof send>[0]) {
+  const result = await send(request);
+  failure.value = result.ok ? null : result.reason;
+}
+
+const start = () => act({ type: 'start', mode: mode.value, blockMode: blockMode.value, blocklistId: blocklistId.value });
+const openOptions = () => browser.runtime.openOptionsPage();
+</script>
+
+<template>
+  <main class="flex flex-col gap-4 p-4">
+    <p v-if="!state.ready" role="status">{{ t('common.loading') }}</p>
+
+    <SignInForm v-else-if="!state.signedIn" />
+
+    <template v-else>
+      <TimerDisplay :remaining-ms="remaining" :status="session.status" :phase="session.phase" />
+
+      <p class="text-center font-semibold">
+        <span aria-hidden="true">{{ blocking ? '■' : '□' }}</span>
+        {{ state.enforcement.enforcing ? t('extension.blockingSites', state.enforcement.domains) : t('extension.notBlocking') }}
+      </p>
+
+      <p v-if="failure" role="alert" class="text-center font-semibold text-danger">
+        <span aria-hidden="true">⚠ </span>
+        {{ failure === 'conflict' ? t('timer.conflict') : failure === 'auth' ? t('auth.error') : t('common.offline') }}
+      </p>
+
+      <form v-if="isIdle" class="flex flex-col gap-3" @submit.prevent="start">
+        <ChoiceGroup v-model="mode" :legend="t('timer.mode.label')" :options="modeOptions" />
+        <ChoiceGroup v-model="blockMode" :legend="t('timer.blockMode.label')" :options="blockOptions" />
+        <div v-if="blockMode !== 'off'">
+          <label for="blocklist" class="mb-1 block font-semibold">{{ t('timer.blocklist.label') }}</label>
+          <select id="blocklist" v-model="blocklistId" class="field">
+            <option :value="null">{{ t('timer.blocklist.none') }}</option>
+            <option v-for="list in state.blocklists" :key="list.id" :value="list.id">{{ list.name }}</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">{{ t('timer.start') }}</button>
+      </form>
+
+      <div v-else class="flex flex-wrap justify-center gap-3">
+        <button v-if="session.status === 'running'" type="button" class="btn" @click="act({ type: 'pause' })">
+          {{ t('timer.pause') }}
+        </button>
+        <button v-else type="button" class="btn btn-primary" @click="act({ type: 'resume' })">
+          {{ t('timer.resume') }}
+        </button>
+        <button type="button" class="btn btn-danger" @click="act({ type: 'stop' })">{{ t('timer.stop') }}</button>
+      </div>
+
+      <footer class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-border pt-3 text-sm">
+        <span class="text-on-surface-muted">{{ t('extension.signedInAs', { email: state.email ?? '' }) }}</span>
+        <span class="flex gap-2">
+          <button type="button" class="btn" @click="openOptions">{{ t('extension.openOptions') }}</button>
+          <button type="button" class="btn" @click="send({ type: 'sign-out' })">{{ t('auth.signOut') }}</button>
+        </span>
+      </footer>
+    </template>
+
+    <LiveAnnouncer />
+  </main>
+</template>
