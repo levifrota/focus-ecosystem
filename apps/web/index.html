@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Focus</title>
+    <script>
+      // Apply stored theme, text size and language before first paint to avoid a flash of wrong styles.
+      (function () {
+        try {
+          var d = document.documentElement;
+          var p = JSON.parse(localStorage.getItem('focus.preferences') || '{}');
+          var theme = p.theme;
+          if (!theme || theme === 'system') {
+            theme = matchMedia('(prefers-contrast: more)').matches
+              ? 'high-contrast'
+              : matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          }
+          d.dataset.theme = theme;
+          if (p.fontScale) d.dataset.fontScale = p.fontScale;
+          if (p.locale) d.lang = p.locale;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

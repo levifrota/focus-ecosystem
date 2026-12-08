@@ -1,0 +1,88 @@
+import { nextTick, watch } from 'vue';
+import { createRouter, createWebHistory } from 'vue-router';
+import type { createAppI18n } from '@focus/i18n';
+import { useAuthStore } from '../stores/auth';
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    titleKey: string;
+    public?: boolean;
+  }
+}
+
+export function createAppRouter(i18n: ReturnType<typeof createAppI18n>) {
+  const router = createRouter({
+    history: createWebHistory(),
+    routes: [
+      {
+        path: '/sign-in',
+        name: 'sign-in',
+        component: () => import('../views/SignInView.vue'),
+        meta: { titleKey: 'auth.signIn', public: true },
+      },
+      {
+        path: '/',
+        name: 'timer',
+        component: () => import('../views/TimerView.vue'),
+        meta: { titleKey: 'nav.timer' },
+      },
+      {
+        path: '/tasks',
+        name: 'tasks',
+        component: () => import('../views/TasksView.vue'),
+        meta: { titleKey: 'nav.tasks' },
+      },
+      {
+        path: '/habits',
+        name: 'habits',
+        component: () => import('../views/HabitsView.vue'),
+        meta: { titleKey: 'nav.habits' },
+      },
+      {
+        path: '/blocklists',
+        name: 'blocklists',
+        component: () => import('../views/BlocklistsView.vue'),
+        meta: { titleKey: 'nav.blocklists' },
+      },
+      {
+        path: '/settings',
+        name: 'settings',
+        component: () => import('../views/SettingsView.vue'),
+        meta: { titleKey: 'nav.settings' },
+      },
+      { path: '/:pathMatch(.*)*', redirect: { name: 'timer' } },
+    ],
+  });
+
+  router.beforeEach(async (to) => {
+    const auth = useAuthStore();
+    if (!auth.ready) {
+      await new Promise<void>((resolve) => {
+        const stop = watch(
+          () => auth.ready,
+          (ready) => {
+            if (ready) {
+              stop();
+              resolve();
+            }
+          },
+          { immediate: true },
+        );
+      });
+    }
+    if (to.meta.public) return auth.user ? { name: 'timer' } : true;
+    return auth.user ? true : { name: 'sign-in' };
+  });
+
+  router.afterEach(async (to, from) => {
+    const t = i18n.global.t;
+    document.title = `${t(to.meta.titleKey)} · ${t('app.name')}`;
+    // Move focus to the new page heading so screen reader users hear where they landed.
+    if (from.name) {
+      await nextTick();
+      document.getElementById('page-heading')?.focus();
+    }
+  });
+
+  return router;
+}
