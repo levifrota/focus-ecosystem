@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="focus_accessibility_label">Focus app blocker</string>
+    <string name="focus_accessibility_description">Focus uses this service only to detect which app is open, so it can block the apps you chose during a focus session. It does not read screen content or collect any data.</string>
+</resources>

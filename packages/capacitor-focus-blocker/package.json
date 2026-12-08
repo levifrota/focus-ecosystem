@@ -1,0 +1,27 @@
+{
+  "name": "@focus/capacitor-focus-blocker",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  },
+  "scripts": {
+    "test": "../../apps/web/android/gradlew -p policy-core test --console=plain",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@capacitor/core": "^9.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/core": "^9.1.0",
+    "typescript": "~5.8.3"
+  }
+}

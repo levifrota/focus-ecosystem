@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="focus_accessibility_label">Bloqueador de apps do Focus</string>
+    <string name="focus_accessibility_description">O Focus usa este serviço apenas para detectar qual app está aberto e bloquear os apps que você escolheu durante uma sessão de foco. Ele não lê o conteúdo da tela nem coleta dados.</string>
+</resources>
