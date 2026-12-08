@@ -1,0 +1,19 @@
+{
+  "name": "@focus/firebase-infra",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "emulators": "firebase emulators:start --project demo-focus",
+    "test": "firebase emulators:exec --only firestore --project demo-focus \"vitest run\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@types/node": "^24.0.0",
+    "firebase": "^13.4.0",
+    "firebase-tools": "^15.38.1",
+    "typescript": "~5.8.3",
+    "vitest": "^3.1.1"
+  }
+}

@@ -1,0 +1,214 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function isText(v, max) {
+      return v is string && v.size() >= 1 && v.size() <= max;
+    }
+    function isOptText(v, max) {
+      return v == null || (v is string && v.size() <= max);
+    }
+    function isInt(v, min, max) {
+      return v is int && v >= min && v <= max;
+    }
+    function isOptTime(v) {
+      return v == null || v is number;
+    }
+    function validDay(id) {
+      return id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function validProfile(d) {
+      return d.keys().hasOnly(['locale', 'timezone', 'settings', 'createdAt'])
+        && d.locale in ['en', 'pt-BR']
+        && (!('timezone' in d) || isText(d.timezone, 64))
+        && d.settings is map
+        && d.settings.keys().hasOnly(['theme', 'fontScale', 'announceEveryMin', 'reducedMotion', 'timer'])
+        && (!('theme' in d.settings)
+          || d.settings.theme in ['light', 'dark', 'protanopia', 'deuteranopia', 'tritanopia', 'high-contrast'])
+        && (!('fontScale' in d.settings) || d.settings.fontScale in ['small', 'default', 'large', 'xlarge'])
+        && (!('announceEveryMin' in d.settings) || isInt(d.settings.announceEveryMin, 0, 120))
+        && (!('reducedMotion' in d.settings) || d.settings.reducedMotion is bool)
+        && (!('timer' in d.settings) || d.settings.timer is map);
+    }
+
+    function validTimerConfig(c) {
+      return c is map
+        && c.keys().hasOnly(['focusMs', 'shortBreakMs', 'longBreakMs', 'cyclesBeforeLongBreak', 'deepWorkMs'])
+        && isInt(c.focusMs, 0, 43200000)
+        && isInt(c.shortBreakMs, 0, 43200000)
+        && isInt(c.longBreakMs, 0, 43200000)
+        && isInt(c.cyclesBeforeLongBreak, 1, 100)
+        && isInt(c.deepWorkMs, 0, 43200000);
+    }
+
+    function validSession(d) {
+      return d.keys().hasOnly([
+          'status', 'sessionId', 'mode', 'phase', 'cycleIndex', 'cyclesPlanned', 'startedAt',
+          'phaseStartedAt', 'phaseEndsAt', 'plannedPhaseMs', 'remainingMsAtPause', 'config',
+          'blocklistId', 'blockMode', 'taskId', 'originDeviceId', 'version', 'updatedAt', 'serverUpdatedAt'
+        ])
+        && d.keys().hasAll([
+          'status', 'sessionId', 'mode', 'phase', 'cycleIndex', 'cyclesPlanned', 'startedAt',
+          'phaseStartedAt', 'phaseEndsAt', 'plannedPhaseMs', 'remainingMsAtPause', 'config',
+          'blocklistId', 'blockMode', 'taskId', 'originDeviceId', 'version', 'updatedAt', 'serverUpdatedAt'
+        ])
+        && d.status in ['idle', 'running', 'paused']
+        && d.mode in ['pomodoro', 'deepWork']
+        && d.phase in ['focus', 'shortBreak', 'longBreak']
+        && d.blockMode in ['strict', 'mindful', 'off']
+        && isInt(d.cycleIndex, 0, 100)
+        && isInt(d.cyclesPlanned, 0, 100)
+        && isInt(d.plannedPhaseMs, 0, 43200000)
+        && (d.remainingMsAtPause == null || isInt(d.remainingMsAtPause, 0, 43200000))
+        && isOptTime(d.startedAt)
+        && isOptTime(d.phaseStartedAt)
+        && isOptTime(d.phaseEndsAt)
+        && validTimerConfig(d.config)
+        && isOptText(d.sessionId, 128)
+        && isOptText(d.blocklistId, 128)
+        && isOptText(d.taskId, 128)
+        && isText(d.originDeviceId, 128)
+        && isInt(d.version, 0, 1000000000)
+        && d.updatedAt is number
+        && d.serverUpdatedAt == request.time;
+    }
+
+    function validRecord(d) {
+      return d.keys().hasOnly([
+          'sessionId', 'mode', 'phase', 'cycleIndex', 'completed', 'focusedMs',
+          'startedAt', 'endedAt', 'taskId', 'blocklistId'
+        ])
+        && d.keys().hasAll(['sessionId', 'mode', 'phase', 'cycleIndex', 'completed', 'focusedMs', 'startedAt', 'endedAt'])
+        && isText(d.sessionId, 128)
+        && d.mode in ['pomodoro', 'deepWork']
+        && d.phase == 'focus'
+        && isInt(d.cycleIndex, 1, 100)
+        && d.completed is bool
+        && isInt(d.focusedMs, 0, 43200000)
+        && d.startedAt is number
+        && d.endedAt is number
+        && (!('taskId' in d) || isOptText(d.taskId, 128))
+        && (!('blocklistId' in d) || isOptText(d.blocklistId, 128));
+    }
+
+    function validBlocklist(d) {
+      return d.keys().hasOnly(['name', 'domains', 'androidPackages', 'defaultMode', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['name', 'domains', 'androidPackages', 'defaultMode'])
+        && isText(d.name, 100)
+        && d.domains is list && d.domains.size() <= 500
+        && d.androidPackages is list && d.androidPackages.size() <= 500
+        && d.defaultMode in ['strict', 'mindful', 'off'];
+    }
+
+    function validTask(d) {
+      return d.keys().hasOnly([
+          'title', 'notes', 'status', 'estimatePomodoros', 'completedPomodoros', 'order',
+          'dueDate', 'createdAt', 'updatedAt', 'completedAt'
+        ])
+        && d.keys().hasAll(['title', 'status', 'estimatePomodoros', 'completedPomodoros', 'order', 'createdAt', 'updatedAt'])
+        && isText(d.title, 200)
+        && (!('notes' in d) || isOptText(d.notes, 5000))
+        && d.status in ['todo', 'doing', 'done']
+        && isInt(d.estimatePomodoros, 0, 100)
+        && isInt(d.completedPomodoros, 0, 1000)
+        && isText(d.order, 64)
+        && d.createdAt is number
+        && d.updatedAt is number
+        && (!('dueDate' in d) || d.dueDate == null || d.dueDate is string)
+        && (!('completedAt' in d) || isOptTime(d.completedAt));
+    }
+
+    function validHabit(d) {
+      return d.keys().hasOnly(['name', 'schedule', 'target', 'archived', 'createdAt', 'currentStreak', 'bestStreak'])
+        && d.keys().hasAll(['name', 'schedule', 'target', 'archived', 'createdAt'])
+        && isText(d.name, 100)
+        && d.schedule is list && d.schedule.size() <= 7
+        && d.target is map
+        && d.target.keys().hasOnly(['type', 'value'])
+        && d.target.type in ['manual', 'focusMinutes', 'sessions']
+        && isInt(d.target.value, 0, 100000)
+        && d.archived is bool
+        && d.createdAt is number
+        && (!('currentStreak' in d) || isInt(d.currentStreak, 0, 100000))
+        && (!('bestStreak' in d) || isInt(d.bestStreak, 0, 100000));
+    }
+
+    function validHabitLog(d) {
+      return d.keys().hasOnly(['completed', 'source', 'value'])
+        && d.keys().hasAll(['completed', 'source', 'value'])
+        && d.completed is bool
+        && d.source in ['manual', 'auto']
+        && isInt(d.value, 0, 100000);
+    }
+
+    function validStats(d) {
+      return d.keys().hasOnly(['focusMs', 'sessions'])
+        && isInt(d.focusMs, 0, 86400000)
+        && isInt(d.sessions, 0, 1000);
+    }
+
+    function validDevice(d) {
+      return d.keys().hasOnly(['type', 'name', 'enforcing', 'lastSeenAt'])
+        && d.keys().hasAll(['type', 'name', 'enforcing', 'lastSeenAt'])
+        && d.type in ['web', 'extension', 'android']
+        && isText(d.name, 100)
+        && d.enforcing is bool
+        && d.lastSeenAt is number;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile(incoming());
+
+      match /runtime/activeSession {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && validSession(incoming()) && incoming().version <= 1;
+        allow update: if isOwner(uid) && validSession(incoming())
+          && incoming().version == resource.data.version + 1;
+      }
+
+      // History is append-only: deterministic ids make completion idempotent.
+      match /sessions/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && validRecord(incoming());
+      }
+
+      match /blocklists/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validBlocklist(incoming());
+      }
+
+      match /tasks/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validTask(incoming());
+      }
+
+      match /habits/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validHabit(incoming());
+
+        match /logs/{day} {
+          allow read, delete: if isOwner(uid);
+          allow create, update: if isOwner(uid) && validDay(day) && validHabitLog(incoming());
+        }
+      }
+
+      match /stats/{day} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validDay(day) && validStats(incoming());
+      }
+
+      match /devices/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validDevice(incoming());
+      }
+    }
+  }
+}
