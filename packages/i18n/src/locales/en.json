@@ -7,6 +7,7 @@
     "tasks": "Tasks",
     "habits": "Habits",
     "blocklists": "Blocklists",
+    "android": "Android",
     "settings": "Settings"
   },
   "common": {
@@ -129,6 +130,53 @@
     "editLabel": "Edit blocklist: {name}",
     "deleteLabel": "Delete blocklist: {name}",
     "defaultMode": "Default blocking mode"
+  },
+  "native": {
+    "block": {
+      "title": "Blocked during focus",
+      "body": "{app} is blocked until your focus phase ends.",
+      "home": "Back to home"
+    },
+    "mindful": {
+      "prompt": "Take a breath. Is this what you want to do right now?",
+      "wait": "You can continue in {seconds} seconds",
+      "ready": "You can continue now.",
+      "continue": "Continue to {app}",
+      "back": "Go back"
+    },
+    "notification": {
+      "title": "Focus is guarding your apps",
+      "text": "Blocking is active on this device."
+    }
+  },
+  "android": {
+    "title": "App blocking",
+    "intro": "Android needs a few special accesses before Focus can block apps. Each one opens your phone's settings; come back here afterwards.",
+    "notAvailable": "App blocking is only available in the Android app.",
+    "disclosure": "Focus uses the accessibility service only to detect which app is open, so it can block the apps you chose during a focus session. It does not read screen content or collect any data.",
+    "granted": "Granted",
+    "missing": "Not granted",
+    "open": "Open settings",
+    "restrictedHint": "If the accessibility option is greyed out, open App info, choose the three-dot menu and select Allow restricted settings.",
+    "appInfo": "Open app info",
+    "enable": "Turn on app blocking",
+    "disable": "Turn off app blocking",
+    "running": "App blocking is on",
+    "stopped": "App blocking is off",
+    "needsAccess": "Grant the accessibility or usage access first, then turn blocking on.",
+    "permission": {
+      "accessibility": { "name": "Accessibility service", "why": "Detects which app is open so it can be blocked instantly." },
+      "usageAccess": { "name": "Usage access", "why": "Backup detection when the accessibility service is off." },
+      "overlay": { "name": "Display over other apps", "why": "Shows the block screen on top of the blocked app." },
+      "notifications": { "name": "Notifications", "why": "Shows the notice that blocking is active." },
+      "batteryOptimization": { "name": "Unrestricted battery use", "why": "Stops your phone from shutting the blocker down in the background." }
+    },
+    "apps": {
+      "choose": "Choose apps",
+      "search": "Search apps",
+      "selected": "{count} app selected | {count} apps selected",
+      "done": "Done"
+    }
   },
   "extension": {
     "signInHint": "Create your account in the Focus web app, then sign in here.",

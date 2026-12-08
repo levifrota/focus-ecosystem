@@ -4,6 +4,7 @@ import ptBR from './locales/pt-BR.json';
 import { DEFAULT_LOCALE, type Locale } from './locale.ts';
 
 export * from './locale.ts';
+export { flattenMessages } from './check.ts';
 export type { Messages } from './check.ts';
 export type MessageSchema = typeof en;
 

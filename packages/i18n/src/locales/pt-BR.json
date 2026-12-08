@@ -7,6 +7,7 @@
     "tasks": "Tarefas",
     "habits": "Hábitos",
     "blocklists": "Listas de bloqueio",
+    "android": "Android",
     "settings": "Configurações"
   },
   "common": {
@@ -129,6 +130,53 @@
     "editLabel": "Editar lista de bloqueio: {name}",
     "deleteLabel": "Excluir lista de bloqueio: {name}",
     "defaultMode": "Modo de bloqueio padrão"
+  },
+  "native": {
+    "block": {
+      "title": "Bloqueado durante o foco",
+      "body": "{app} está bloqueado até o fim da sua fase de foco.",
+      "home": "Voltar para o início"
+    },
+    "mindful": {
+      "prompt": "Respire fundo. É isso mesmo que você quer fazer agora?",
+      "wait": "Você poderá continuar em {seconds} segundos",
+      "ready": "Agora você pode continuar.",
+      "continue": "Continuar para {app}",
+      "back": "Voltar"
+    },
+    "notification": {
+      "title": "O Focus está protegendo seus apps",
+      "text": "O bloqueio está ativo neste dispositivo."
+    }
+  },
+  "android": {
+    "title": "Bloqueio de apps",
+    "intro": "O Android exige alguns acessos especiais antes que o Focus possa bloquear apps. Cada um abre as configurações do celular; volte aqui depois.",
+    "notAvailable": "O bloqueio de apps só está disponível no aplicativo Android.",
+    "disclosure": "O Focus usa o serviço de acessibilidade apenas para detectar qual app está aberto e bloquear os apps que você escolheu durante uma sessão de foco. Ele não lê o conteúdo da tela nem coleta dados.",
+    "granted": "Concedido",
+    "missing": "Não concedido",
+    "open": "Abrir configurações",
+    "restrictedHint": "Se a opção de acessibilidade estiver desativada, abra as Informações do app, toque no menu de três pontos e selecione Permitir configurações restritas.",
+    "appInfo": "Abrir informações do app",
+    "enable": "Ativar bloqueio de apps",
+    "disable": "Desativar bloqueio de apps",
+    "running": "O bloqueio de apps está ativado",
+    "stopped": "O bloqueio de apps está desativado",
+    "needsAccess": "Conceda primeiro a acessibilidade ou o acesso de uso e depois ative o bloqueio.",
+    "permission": {
+      "accessibility": { "name": "Serviço de acessibilidade", "why": "Detecta qual app está aberto para bloqueá-lo na hora." },
+      "usageAccess": { "name": "Acesso de uso", "why": "Detecção alternativa quando o serviço de acessibilidade está desligado." },
+      "overlay": { "name": "Exibir sobre outros apps", "why": "Mostra a tela de bloqueio por cima do app bloqueado." },
+      "notifications": { "name": "Notificações", "why": "Mostra o aviso de que o bloqueio está ativo." },
+      "batteryOptimization": { "name": "Uso irrestrito da bateria", "why": "Impede que o celular encerre o bloqueador em segundo plano." }
+    },
+    "apps": {
+      "choose": "Escolher apps",
+      "search": "Buscar apps",
+      "selected": "{count} app selecionado | {count} apps selecionados",
+      "done": "Concluir"
+    }
   },
   "extension": {
     "signInHint": "Crie sua conta no aplicativo web do Focus e depois entre aqui.",
