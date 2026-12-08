@@ -11,12 +11,14 @@ import {
   type User,
 } from 'firebase/auth';
 import { auth } from '../lib/firebase';
+import { authErrorKey } from '../lib/authErrors';
 import { nativeAuth } from '../native/nativeAuth';
 
 export const useAuthStore = defineStore('auth', () => {
   const user = shallowRef<User | null>(null);
   const ready = shallowRef(false);
   const failed = shallowRef(false);
+  const errorKey = shallowRef('auth.error');
 
   onAuthStateChanged(auth, (next) => {
     user.value = next;
@@ -25,12 +27,22 @@ export const useAuthStore = defineStore('auth', () => {
 
   const uid = computed(() => user.value?.uid ?? null);
 
+  // The web session is what the app needs; the native one only powers live blocking, so it must not block sign-in.
+  async function mirrorOnNative(email: string, password: string): Promise<void> {
+    try {
+      await nativeAuth.signIn(email, password);
+    } catch (cause) {
+      console.warn('[focus] native sign-in failed', cause);
+    }
+  }
   async function attempt(action: () => Promise<unknown>): Promise<boolean> {
     failed.value = false;
     try {
       await action();
       return true;
-    } catch {
+    } catch (cause) {
+      console.error('[focus] authentication failed', cause);
+      errorKey.value = authErrorKey((cause as { code?: string } | null)?.code);
       failed.value = true;
       return false;
     }
@@ -41,15 +53,16 @@ export const useAuthStore = defineStore('auth', () => {
     uid,
     ready,
     failed,
+    errorKey,
     signIn: (email: string, password: string) =>
       attempt(async () => {
-        await nativeAuth.signIn(email, password);
         await signInWithEmailAndPassword(auth, email, password);
+        await mirrorOnNative(email, password);
       }),
     signUp: (email: string, password: string) =>
       attempt(async () => {
-        await nativeAuth.signUp(email, password);
         await createUserWithEmailAndPassword(auth, email, password);
+        await mirrorOnNative(email, password);
       }),
     signInWithGoogle: () =>
       attempt(async () => {

@@ -17,12 +17,14 @@ export function canEnforce(p: PermissionStatus): boolean {
 export function useAndroidBlocker() {
   const permissions = shallowRef<PermissionStatus>(NONE);
   const running = shallowRef(false);
+  const nativeSignedIn = shallowRef(false);
   const ready = shallowRef(false);
 
   async function refresh(): Promise<void> {
     const [granted, status] = await Promise.all([FocusBlocker.getPermissionStatus(), FocusBlocker.getStatus()]);
     permissions.value = granted;
     running.value = status.running;
+    nativeSignedIn.value = status.signedIn;
     ready.value = true;
   }
 
@@ -52,6 +54,7 @@ export function useAndroidBlocker() {
   return {
     permissions,
     ready,
+    nativeSignedIn,
     enabled: computed(() => running.value),
     canEnable: computed(() => canEnforce(permissions.value)),
     refresh,

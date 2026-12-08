@@ -51,6 +51,18 @@ describe('useAndroidBlocker', () => {
     scope.stop();
   });
 
+  it('reports whether the phone has its own account session for live sessions', async () => {
+    const scope = effectScope();
+    const blocker = scope.run(() => useAndroidBlocker())!;
+    plugin.getStatus.mockResolvedValue(status({ signedIn: false }));
+    await blocker.refresh();
+    expect(blocker.nativeSignedIn.value).toBe(false);
+    plugin.getStatus.mockResolvedValue(status({ signedIn: true }));
+    await blocker.refresh();
+    expect(blocker.nativeSignedIn.value).toBe(true);
+    scope.stop();
+  });
+
   it('refuses to start enforcement until the required access is granted', async () => {
     const scope = effectScope();
     const blocker = scope.run(() => useAndroidBlocker())!;

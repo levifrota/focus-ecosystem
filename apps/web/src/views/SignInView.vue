@@ -51,7 +51,7 @@ async function google() {
       </div>
 
       <p v-if="auth.failed" role="alert" class="font-semibold text-danger">
-        <span aria-hidden="true">⚠ </span>{{ t('auth.error') }}
+        <span aria-hidden="true">⚠ </span>{{ t(auth.errorKey) }}
       </p>
 
       <div class="flex flex-wrap gap-3">

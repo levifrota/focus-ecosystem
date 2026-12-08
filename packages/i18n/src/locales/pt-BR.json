@@ -26,7 +26,15 @@
     "email": "E-mail",
     "password": "Senha",
     "google": "Continuar com o Google",
-    "error": "Não foi possível entrar. Verifique os dados e tente novamente."
+    "error": "Não foi possível entrar. Verifique os dados e tente novamente.",
+    "errors": {
+      "invalid": "E-mail ou senha incorretos.",
+      "emailInUse": "Este e-mail já tem uma conta. Tente entrar.",
+      "weakPassword": "Escolha uma senha com pelo menos 6 caracteres.",
+      "network": "Não foi possível acessar o servidor. Verifique a conexão e tente novamente.",
+      "tooManyRequests": "Muitas tentativas. Aguarde um momento e tente novamente.",
+      "config": "Este método de login ainda não foi configurado no aplicativo."
+    }
   },
   "timer": {
     "title": "Timer de foco",
@@ -164,6 +172,7 @@
     "running": "O bloqueio de apps está ativado",
     "stopped": "O bloqueio de apps está desativado",
     "needsAccess": "Conceda primeiro a acessibilidade ou o acesso de uso e depois ative o bloqueio.",
+    "nativeSignedOut": "Este celular ainda não está conectado à sua conta, então sessões iniciadas em outros dispositivos não bloquearão apps aqui. Saia e entre novamente.",
     "permission": {
       "accessibility": { "name": "Serviço de acessibilidade", "why": "Detecta qual app está aberto para bloqueá-lo na hora." },
       "usageAccess": { "name": "Acesso de uso", "why": "Detecção alternativa quando o serviço de acessibilidade está desligado." },

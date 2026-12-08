@@ -26,7 +26,15 @@
     "email": "Email",
     "password": "Password",
     "google": "Continue with Google",
-    "error": "Could not sign in. Check your details and try again."
+    "error": "Could not sign in. Check your details and try again.",
+    "errors": {
+      "invalid": "Wrong email or password.",
+      "emailInUse": "This email already has an account. Try signing in instead.",
+      "weakPassword": "Choose a password with at least 6 characters.",
+      "network": "Could not reach the server. Check your connection and try again.",
+      "tooManyRequests": "Too many attempts. Wait a moment and try again.",
+      "config": "This sign-in method is not set up for the app yet."
+    }
   },
   "timer": {
     "title": "Focus timer",
@@ -164,6 +172,7 @@
     "running": "App blocking is on",
     "stopped": "App blocking is off",
     "needsAccess": "Grant the accessibility or usage access first, then turn blocking on.",
+    "nativeSignedOut": "This phone is not connected to your account yet, so sessions started on other devices will not block apps here. Sign out and sign in again.",
     "permission": {
       "accessibility": { "name": "Accessibility service", "why": "Detects which app is open so it can be blocked instantly." },
       "usageAccess": { "name": "Usage access", "why": "Backup detection when the accessibility service is off." },

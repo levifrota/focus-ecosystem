@@ -9,9 +9,6 @@ export const nativeAuth = {
   async signIn(email: string, password: string): Promise<void> {
     if (isNative()) await FirebaseAuthentication.signInWithEmailAndPassword({ email, password });
   },
-  async signUp(email: string, password: string): Promise<void> {
-    if (isNative()) await FirebaseAuthentication.createUserWithEmailAndPassword({ email, password });
-  },
   /** Returns the Google ID token for the web SDK, or null outside the Android app. */
   async signInWithGoogle(): Promise<string | null> {
     if (!isNative()) return null;

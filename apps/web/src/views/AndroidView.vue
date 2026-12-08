@@ -37,6 +37,9 @@ const toggle = () => (blocker.enabled.value ? blocker.disable() : blocker.enable
   <div v-else class="flex flex-col gap-6">
     <p>{{ t('android.intro') }}</p>
     <p class="rounded-lg border-2 border-border bg-surface-raised p-3">{{ t('android.disclosure') }}</p>
+    <p v-if="blocker.ready.value && !blocker.nativeSignedIn.value" role="alert" class="font-semibold text-warning">
+      <span aria-hidden="true">⚠ </span>{{ t('android.nativeSignedOut') }}
+    </p>
 
     <ul class="flex flex-col gap-3">
       <li
