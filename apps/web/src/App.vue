@@ -39,6 +39,7 @@ const links = computed(() => [
   { name: 'tasks', key: 'nav.tasks' },
   { name: 'habits', key: 'nav.habits' },
   { name: 'blocklists', key: 'nav.blocklists' },
+  { name: 'insights', key: 'nav.insights' },
   ...(isNative() ? [{ name: 'android', key: 'nav.android' }] : []),
   { name: 'settings', key: 'nav.settings' },
 ]);

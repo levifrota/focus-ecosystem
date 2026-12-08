@@ -82,12 +82,32 @@ test.describe('tasks', () => {
   });
 });
 
+test.describe('insights', () => {
+  test('shows the week table after a focus session and stays accessible', async ({ page }) => {
+    await signUp(page);
+    await page.getByRole('button', { name: 'Start focus' }).click();
+    await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+    await page.waitForTimeout(1200);
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(page.getByRole('button', { name: 'Start focus' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Insights' }).click();
+    await expect(page.getByRole('table', { name: 'Focus time over the last 7 days' })).toBeVisible();
+    await expect(page.getByRole('row')).toHaveCount(8);
+    for (const theme of ['light', 'dark', 'high-contrast']) {
+      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+      const { violations } = await a11y(page);
+      expect(violations.map((v) => `${theme}: ${v.id}`)).toEqual([]);
+    }
+  });
+});
+
 test.describe('accessibility', () => {
   test('has no WCAG A/AA violations on any page in any theme', async ({ page }) => {
     await signUp(page);
     const themes = ['light', 'dark', 'protanopia', 'deuteranopia', 'tritanopia', 'high-contrast'];
 
-    for (const route of ['Timer', 'Tasks', 'Habits', 'Blocklists', 'Settings']) {
+    for (const route of ['Timer', 'Tasks', 'Habits', 'Blocklists', 'Insights', 'Settings']) {
       await page.getByRole('link', { name: route, exact: true }).click();
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       for (const theme of themes) {

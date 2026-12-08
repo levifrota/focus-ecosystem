@@ -45,6 +45,12 @@ export function createAppRouter(i18n: ReturnType<typeof createAppI18n>) {
         meta: { titleKey: 'nav.blocklists' },
       },
       {
+        path: '/insights',
+        name: 'insights',
+        component: () => import('../views/InsightsView.vue'),
+        meta: { titleKey: 'nav.insights' },
+      },
+      {
         path: '/android',
         name: 'android',
         component: () => import('../views/AndroidView.vue'),

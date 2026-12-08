@@ -7,6 +7,7 @@
     "tasks": "Tarefas",
     "habits": "Hábitos",
     "blocklists": "Listas de bloqueio",
+    "insights": "Resumo",
     "android": "Android",
     "settings": "Configurações"
   },
@@ -138,6 +139,19 @@
     "editLabel": "Editar lista de bloqueio: {name}",
     "deleteLabel": "Excluir lista de bloqueio: {name}",
     "defaultMode": "Modo de bloqueio padrão"
+  },
+  "insights": {
+    "title": "Resumo",
+    "caption": "Tempo de foco nos últimos 7 dias",
+    "total": "Tempo total de foco",
+    "sessions": "Sessões concluídas",
+    "best": "Melhor dia",
+    "streak": "Sequência atual",
+    "streakValue": "{count} dia | {count} dias",
+    "day": "Dia",
+    "focus": "Tempo de foco",
+    "duration": "{hours} h {minutes} min",
+    "empty": "Nenhuma sessão de foco ainda. Inicie uma para ver seu progresso."
   },
   "native": {
     "block": {

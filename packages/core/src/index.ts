@@ -5,3 +5,4 @@ export * from './announce';
 export * from './tasks';
 export * from './habits';
 export * from './blocklist';
+export * from './stats';

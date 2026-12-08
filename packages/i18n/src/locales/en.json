@@ -7,6 +7,7 @@
     "tasks": "Tasks",
     "habits": "Habits",
     "blocklists": "Blocklists",
+    "insights": "Insights",
     "android": "Android",
     "settings": "Settings"
   },
@@ -138,6 +139,19 @@
     "editLabel": "Edit blocklist: {name}",
     "deleteLabel": "Delete blocklist: {name}",
     "defaultMode": "Default blocking mode"
+  },
+  "insights": {
+    "title": "Insights",
+    "caption": "Focus time over the last 7 days",
+    "total": "Total focus time",
+    "sessions": "Completed sessions",
+    "best": "Best day",
+    "streak": "Current streak",
+    "streakValue": "{count} day | {count} days",
+    "day": "Day",
+    "focus": "Focus time",
+    "duration": "{hours} h {minutes} min",
+    "empty": "No focus sessions yet. Start one to see your progress."
   },
   "native": {
     "block": {

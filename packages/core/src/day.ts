@@ -7,3 +7,10 @@ export function dayKey(epochMs: number, timeZone: string): string {
     day: '2-digit',
   }).format(epochMs);
 }
+
+/** Shifts a yyyy-mm-dd day by a number of calendar days. */
+export function addDays(day: string, delta: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + delta);
+  return date.toISOString().slice(0, 10);
+}
