@@ -57,3 +57,27 @@ jobs:
       - run: pnpm --filter @focus/web e2e
       # Chromium only loads extensions in headed or new-headless mode, so this runs under xvfb.
       - run: xvfb-run --auto-servernum pnpm --filter @focus/extension e2e
+
+  android:
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @focus/ui-tokens build
+      # Compiles the Kotlin plugin and packages a debug APK; works without google-services.json.
+      - run: pnpm --filter @focus/web android:debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: focus-debug-apk
+          path: apps/web/android/app/build/outputs/apk/debug/app-debug.apk

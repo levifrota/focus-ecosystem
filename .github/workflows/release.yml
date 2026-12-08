@@ -21,8 +21,35 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: npx semantic-release
+      - uses: cycjimmy/semantic-release-action@v4
+        id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The signed APK is built from the version semantic-release just wrote into the Android project.
+      - if: steps.release.outputs.new_release_published == 'true'
+        uses: android-actions/setup-android@v3
+      - if: steps.release.outputs.new_release_published == 'true'
+        name: Build and attach the signed APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          FOCUS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.FOCUS_ANDROID_KEYSTORE_PASSWORD }}
+          FOCUS_ANDROID_KEY_ALIAS: ${{ secrets.FOCUS_ANDROID_KEY_ALIAS }}
+          FOCUS_ANDROID_KEY_PASSWORD: ${{ secrets.FOCUS_ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > apps/web/android/app/google-services.json
+          echo "${{ secrets.FOCUS_ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/focus-release.jks"
+          export FOCUS_ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/focus-release.jks"
+          pnpm --filter @focus/web android:release
+          cp apps/web/android/app/build/outputs/apk/release/app-release.apk "focus-${{ steps.release.outputs.new_release_version }}.apk"
+          gh release upload "v${{ steps.release.outputs.new_release_version }}" "focus-${{ steps.release.outputs.new_release_version }}.apk"

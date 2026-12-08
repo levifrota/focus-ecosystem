@@ -53,6 +53,18 @@ If an e2e run fails with `fetch failed`, a previous run left emulator processes 
 
 `apps/web/public/_redirects` makes deep links fall back to `index.html`.
 
+## Android app (sideloaded APK)
+
+`apps/web` is wrapped with Capacitor; the Kotlin plugin in `packages/capacitor-focus-blocker` detects the foreground app (accessibility service, usage-access fallback), shows the strict or mindful block screen, and follows the shared session with the native Firestore SDK from a foreground service.
+
+1. Install the Android SDK (Android Studio or the command-line tools) and JDK 21.
+2. Create an Android app with id `app.focus.mobile` in the Firebase console and save its `google-services.json` at `apps/web/android/app/google-services.json` (git-ignored). Enable Email/Password and Google sign-in.
+3. Put the Firebase web settings and the optional release keystore details in `.env` (see `.env.example`).
+4. `pnpm --filter @focus/web android:debug` builds `apps/web/android/app/build/outputs/apk/debug/app-debug.apk`; `android:release` builds the signed release APK. Install it with `adb install` or by opening the file on the phone.
+5. In the app open **Android > App blocking** and grant each access. On Android 13 or newer, sideloaded apps also need **App info > Allow restricted settings** before the accessibility service can be enabled.
+
+The pure blocking rules are unit tested without the Android SDK: `pnpm --filter @focus/capacitor-focus-blocker test`.
+
 ## Conventions
 
 Releases use Semantic Release with [Conventional Commits](https://www.conventionalcommits.org/); pull request titles must follow the same format (for example `feat(extension): add mindful pause`). One root version is synced into the extension manifest and the Android build.
