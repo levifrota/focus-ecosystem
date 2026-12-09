@@ -156,3 +156,41 @@ describe('createEnforcer.allow (mindful pause)', () => {
     expect(await t.enforcer.allow(pauseSession(mindful, T0 + MIN), 'reddit.com', MIN)).toBe(false);
   });
 });
+
+describe('createEnforcer concurrency', () => {
+  it('serializes overlapping reconciles so rule ids never collide and the last session wins', async () => {
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 1));
+    let rules: DnrRule[] = [];
+    const dnr: Dnr = {
+      getDynamicRules: async () => {
+        await tick();
+        return rules.map((r) => ({ id: r.id }));
+      },
+      updateDynamicRules: async ({ removeRuleIds, addRules }) => {
+        await tick();
+        const kept = rules.filter((r) => !removeRuleIds.includes(r.id));
+        const ids = new Set(kept.map((r) => r.id));
+        for (const rule of addRules) {
+          if (ids.has(rule.id)) throw new Error(`Rule with id ${rule.id} does not have a unique ID.`);
+          ids.add(rule.id);
+        }
+        rules = [...kept, ...addRules];
+      },
+    };
+    const enforcer = createEnforcer({
+      dnr,
+      extensionOrigin: 'chrome-extension://abc',
+      loadDomains: async (id) => (id === 'bl1' ? ['reddit.com'] : ['x.com', 'youtube.com']),
+      now: () => T0,
+      allowances: { get: async () => ({}), set: async () => {} },
+    });
+
+    const results = await Promise.allSettled([
+      enforcer.reconcile(session({ blocklistId: 'bl1' })),
+      enforcer.reconcile(session({ blocklistId: 'bl2' })),
+    ]);
+
+    expect(results.map((r) => r.status)).toEqual(['fulfilled', 'fulfilled']);
+    expect(rules).toHaveLength(2);
+  });
+});

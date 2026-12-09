@@ -23,6 +23,13 @@ import { getDeviceId } from '../lib/device';
 import { useAuthStore } from './auth';
 
 const CONFIG_KEY = 'focus.timerConfig';
+const BLOCKLIST_KEY = 'focus.blocklistId';
+const BLOCK_MODE_KEY = 'focus.blockMode';
+
+function loadBlockMode(): BlockMode {
+  const stored = localStorage.getItem(BLOCK_MODE_KEY);
+  return stored === 'mindful' || stored === 'off' ? stored : 'strict';
+}
 
 function loadTimerConfig(): TimerConfig {
   try {
@@ -53,8 +60,10 @@ export const useFocusStore = defineStore('focus', () => {
   const error = shallowRef<SyncErrorKind | null>(null);
   const now = shallowRef(Date.now());
   const timerConfig = ref<TimerConfig>(loadTimerConfig());
-  const blockMode = ref<BlockMode>('strict');
-  const blocklistId = ref<string | null>(null);
+  const blockMode = ref<BlockMode>(loadBlockMode());
+  const blocklistId = ref<string | null>(localStorage.getItem(BLOCKLIST_KEY));
+  watch(blockMode, (mode) => localStorage.setItem(BLOCK_MODE_KEY, mode));
+  watch(blocklistId, (id) => (id ? localStorage.setItem(BLOCKLIST_KEY, id) : localStorage.removeItem(BLOCKLIST_KEY)));
 
   const remaining = computed(() => remainingMs(session.value, now.value));
   const blocking = computed(() => shouldBlock(session.value, now.value));

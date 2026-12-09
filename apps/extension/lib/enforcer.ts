@@ -25,6 +25,14 @@ export interface EnforcementState {
 }
 
 export function createEnforcer(deps: EnforcerDeps) {
+  // The rule API is read-then-write, so overlapping updates would collide on rule ids.
+  let queue: Promise<unknown> = Promise.resolve();
+  const serial = <T>(task: () => Promise<T>): Promise<T> => {
+    const run = queue.then(task, task);
+    queue = run.catch(() => {});
+    return run;
+  };
+
   async function clear(): Promise<void> {
     const existing = await deps.dnr.getDynamicRules();
     if (existing.length === 0) return;
@@ -32,7 +40,7 @@ export function createEnforcer(deps: EnforcerDeps) {
   }
 
   /** Makes the browser's blocking rules match the shared session; safe to call repeatedly. */
-  async function reconcile(session: ActiveSession): Promise<EnforcementState> {
+  async function reconcileNow(session: ActiveSession): Promise<EnforcementState> {
     const now = deps.now();
     const domains =
       shouldBlock(session, now) && session.blocklistId ? await deps.loadDomains(session.blocklistId) : [];
@@ -57,7 +65,7 @@ export function createEnforcer(deps: EnforcerDeps) {
   }
 
   /** Mindful pause: lets one blocked domain through briefly, never past the end of the focus phase. */
-  async function allow(session: ActiveSession, domain: string, ms: number): Promise<boolean> {
+  async function allowNow(session: ActiveSession, domain: string, ms: number): Promise<boolean> {
     if (session.blockMode !== 'mindful' || !shouldBlock(session, deps.now()) || !session.blocklistId) {
       return false;
     }
@@ -69,9 +77,12 @@ export function createEnforcer(deps: EnforcerDeps) {
       ...stored,
       [domain]: Math.min(deps.now() + ms, session.phaseEndsAt ?? deps.now()),
     });
-    await reconcile(session);
+    await reconcileNow(session);
     return true;
   }
 
-  return { reconcile, allow };
+  return {
+    reconcile: (session: ActiveSession) => serial(() => reconcileNow(session)),
+    allow: (session: ActiveSession, domain: string, ms: number) => serial(() => allowNow(session, domain, ms)),
+  };
 }

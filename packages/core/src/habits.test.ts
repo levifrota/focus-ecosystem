@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateHabitTarget, habitStreak, isScheduledOn, type Habit } from './habits';
+import { evaluateHabitTarget, habitProgress, habitStreak, isScheduledOn, type Habit } from './habits';
 
 const habit = (over: Partial<Habit> = {}): Habit => ({
   name: 'Deep work',
@@ -72,5 +72,30 @@ describe('habitStreak', () => {
 
   it('works across month and year boundaries', () => {
     expect(habitStreak(habit(), done('2027-01-01', '2026-12-31', '2026-12-30'), '2027-01-01')).toBe(3);
+  });
+});
+
+describe('habitProgress', () => {
+  const stats = { focusMs: 25 * 60_000 + 30_000, sessions: 1 };
+
+  it('counts whole focus minutes toward a minutes goal', () => {
+    expect(habitProgress(habit(), stats, false)).toEqual({ unit: 'minutes', current: 25, goal: 60, done: false });
+  });
+
+  it('counts sessions toward a sessions goal', () => {
+    const h = habit({ target: { type: 'sessions', value: 3 } });
+    expect(habitProgress(h, stats, false)).toEqual({ unit: 'sessions', current: 1, goal: 3, done: false });
+  });
+
+  it('caps progress at the goal and reports done once it is met or logged', () => {
+    const h = habit({ target: { type: 'focusMinutes', value: 20 } });
+    expect(habitProgress(h, stats, false)).toMatchObject({ current: 20, goal: 20, done: true });
+    expect(habitProgress(habit(), stats, true)).toMatchObject({ current: 25, done: true });
+  });
+
+  it('has no numeric progress for manual habits', () => {
+    const h = habit({ target: { type: 'manual', value: 0 } });
+    expect(habitProgress(h, stats, true)).toEqual({ unit: null, current: 0, goal: 0, done: true });
+    expect(habitProgress(h, stats, false).done).toBe(false);
   });
 });

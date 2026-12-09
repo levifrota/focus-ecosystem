@@ -14,6 +14,18 @@ async function signUp(page: Page) {
   await expect(page.getByRole('heading', { name: 'Focus timer' })).toBeVisible();
 }
 
+/** Blocking needs a list to act on, so sessions can only start once one exists. */
+async function signUpWithBlocklist(page: Page) {
+  await signUp(page);
+  await page.getByRole('link', { name: 'Blocklists', exact: true }).click();
+  await page.getByLabel('Name').fill('Social');
+  await page.getByLabel('Websites').fill('example.com');
+  await page.getByRole('button', { name: 'Save blocklist' }).click();
+  await expect(page.getByText('Social')).toBeVisible();
+  await page.getByRole('link', { name: 'Timer', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Start focus' })).toBeEnabled();
+}
+
 test.describe('authentication screens', () => {
   test('rejects mismatching passwords on sign-up', async ({ page }) => {
     await page.goto('/sign-up');
@@ -51,11 +63,11 @@ const a11y = (page: Page) =>
 
 test.describe('focus timer', () => {
   test('starts, pauses, resumes and stops a session with accessible status', async ({ page }) => {
-    await signUp(page);
+    await signUpWithBlocklist(page);
 
     await page.getByRole('button', { name: 'Start focus' }).click();
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
-    await expect(page.getByText('Blocking is on')).toBeVisible();
+    await expect(page.getByText('Blocking is on: Social')).toBeVisible();
     await expect(page.getByRole('timer')).toHaveAttribute('aria-label', /Focus\. 25:00 remaining/);
     await expect(page.getByRole('status')).toHaveText('Focus session started for 25 minutes.');
 
@@ -72,7 +84,7 @@ test.describe('focus timer', () => {
   });
 
   test('keeps a second tab in sync in real time', async ({ page, context }) => {
-    await signUp(page);
+    await signUpWithBlocklist(page);
     const other = await context.newPage();
     await other.goto('/');
     await expect(other.getByRole('button', { name: 'Start focus' })).toBeEnabled();
@@ -95,6 +107,8 @@ test.describe('settings', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast');
     await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'xlarge');
 
+    // The remote profile wins on load, so let the pending write reach Firestore before reloading.
+    await page.waitForTimeout(1500);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast');
     await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'xlarge');
@@ -102,6 +116,37 @@ test.describe('settings', () => {
     await page.getByText('Português (Brasil)').click();
     await expect(page.getByRole('heading', { name: 'Configurações' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+  });
+});
+
+test.describe('blocking setup', () => {
+  test('explains why a session cannot start without a blocklist and offers to turn blocking off', async ({ page }) => {
+    await signUp(page);
+    await expect(page.getByRole('button', { name: 'Start focus' })).toBeDisabled();
+    await expect(page.getByRole('link', { name: 'Create a blocklist' })).toBeVisible();
+    await page.getByText('Off', { exact: true }).click();
+    await expect(page.getByText('Blocking is off for this session')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start focus' })).toBeEnabled();
+  });
+});
+
+test.describe('habits', () => {
+  test('lets me check a habit in from the timer and tracks focus progress toward an automatic one', async ({ page }) => {
+    await signUp(page);
+    await page.getByRole('link', { name: 'Habits', exact: true }).click();
+    await page.getByLabel('Habit name').fill('Read');
+    await page.getByLabel('Completion rule').selectOption('manual');
+    await page.getByRole('button', { name: 'Add habit' }).click();
+    await page.getByLabel('Habit name').fill('Deep work');
+    await page.getByLabel('Completion rule').selectOption('focusMinutes');
+    await page.getByRole('button', { name: 'Add habit' }).click();
+    await expect(page.getByText('0 of 60 focus minutes today')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Timer', exact: true }).click();
+    await expect(page.getByRole('heading', { name: "Today's habits" })).toBeVisible();
+    await page.getByRole('button', { name: 'Mark done today: Read' }).click();
+    await expect(page.getByRole('button', { name: 'Undo today: Read' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start focus: Deep work' })).toBeVisible();
   });
 });
 
@@ -119,7 +164,7 @@ test.describe('tasks', () => {
 
 test.describe('insights', () => {
   test('shows the week table after a focus session and stays accessible', async ({ page }) => {
-    await signUp(page);
+    await signUpWithBlocklist(page);
     await page.getByRole('button', { name: 'Start focus' }).click();
     await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
     await page.waitForTimeout(1200);

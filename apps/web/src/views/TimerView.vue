@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef } from 'vue';
+import { computed, onMounted, shallowRef, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChoiceGroup, FocusDial } from '@focus/ui';
 import type { BlockMode, SessionMode } from '@focus/core';
 import { countEnforcingDevices } from '@focus/core';
 import PageHeading from '../components/PageHeading.vue';
+import TodayHabits from '../components/TodayHabits.vue';
 import { useUserCollection } from '../composables/useUserCollection';
 import { isNative } from '../native/platform';
 import { useAndroidBlocker } from '../native/useAndroidBlocker';
@@ -12,7 +13,11 @@ import { useFocusStore } from '../stores/focus';
 
 const { t } = useI18n();
 const focus = useFocusStore();
-const { items: blocklists } = useUserCollection<{ name: string }>('blocklists', 'createdAt');
+const { items: blocklists, loading: listsLoading } = useUserCollection<{
+  name: string;
+  domains: string[];
+  androidPackages: string[];
+}>('blocklists', 'createdAt');
 const { items: devices } = useUserCollection<{ enforcing: boolean; lastSeenAt: number }>('devices', 'lastSeenAt');
 const blockingDevices = computed(() => countEnforcingDevices(devices.value, Date.now()));
 
@@ -24,6 +29,16 @@ onMounted(() => {
 const needsSetup = computed(() => native && blocker.ready.value && !blocker.enabled.value);
 
 const mode = shallowRef<SessionMode>('pomodoro');
+const blocksSomething = computed(() => focus.blockMode !== 'off');
+const plannedList = computed(() => blocklists.value.find((l) => l.id === focus.blocklistId) ?? null);
+const activeList = computed(() => blocklists.value.find((l) => l.id === focus.session.blocklistId) ?? null);
+
+// A session with blocking on but no list would block nothing, so always have one selected.
+watchEffect(() => {
+  if (!blocksSomething.value || listsLoading.value || plannedList.value) return;
+  focus.blocklistId = blocklists.value[0]?.id ?? null;
+});
+const canStart = computed(() => focus.loaded && (!blocksSomething.value || plannedList.value !== null));
 const isIdle = computed(() => focus.session.status === 'idle');
 
 const modeOptions = computed(() => [
@@ -64,8 +79,14 @@ const blockOptions = computed(() =>
         {{ t('timer.cycle', { current: focus.session.cycleIndex, total: focus.session.cyclesPlanned }) }}
       </p>
       <p class="font-semibold">
-        <span aria-hidden="true">{{ focus.blocking ? '■' : '□' }}</span>
-        {{ focus.blocking ? t('timer.blocking.active') : t('timer.blocking.inactive') }}
+        <span aria-hidden="true" class="mr-1.5">{{ focus.blocking ? '\u25a0' : '\u25a1' }}</span>
+        <template v-if="focus.blocking && activeList">{{ t('timer.blocking.on', { name: activeList.name }) }}</template>
+        <template v-else-if="focus.blocking">{{ t('timer.blocking.noList') }}</template>
+        <template v-else-if="isIdle && !blocksSomething">{{ t('timer.blocking.planOff') }}</template>
+        <template v-else-if="isIdle && plannedList">
+          {{ t('timer.blocking.plan', { name: plannedList.name, domains: plannedList.domains.length, apps: plannedList.androidPackages.length }) }}
+        </template>
+        <template v-else>{{ t('timer.blocking.inactive') }}</template>
       </p>
       <p v-if="!isIdle && blockingDevices > 0" class="text-on-surface-muted">
         {{ t('timer.devices', blockingDevices) }}
@@ -82,12 +103,15 @@ const blockOptions = computed(() =>
       <ChoiceGroup v-model="focus.blockMode" :legend="t('timer.blockMode.label')" :options="blockOptions" />
       <div v-if="focus.blockMode !== 'off'">
         <label for="blocklist" class="field-label">{{ t('timer.blocklist.label') }}</label>
-        <select id="blocklist" v-model="focus.blocklistId" class="field">
-          <option :value="null">{{ t('timer.blocklist.none') }}</option>
+        <p v-if="!listsLoading && blocklists.length === 0" class="panel text-on-surface-muted">
+          {{ t('timer.blocklist.required') }}
+          <RouterLink :to="{ name: 'blocklists' }" class="link">{{ t('timer.blocklist.create') }}</RouterLink>
+        </p>
+        <select v-else id="blocklist" v-model="focus.blocklistId" class="field">
           <option v-for="list in blocklists" :key="list.id" :value="list.id">{{ list.name }}</option>
         </select>
       </div>
-      <button type="submit" class="btn btn-primary min-h-14 w-full text-lg" :disabled="!focus.loaded">
+      <button type="submit" class="btn btn-primary min-h-14 w-full text-lg" :disabled="!canStart">
         {{ t('timer.start') }}
       </button>
     </form>
@@ -101,5 +125,7 @@ const blockOptions = computed(() =>
       </button>
       <button type="button" class="btn btn-danger min-h-14 flex-1 text-lg" @click="focus.stop()">{{ t('timer.stop') }}</button>
     </div>
+
+    <TodayHabits />
   </div>
 </template>

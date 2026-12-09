@@ -4,10 +4,13 @@ import { useI18n } from 'vue-i18n';
 import type { Habit, HabitTargetType } from '@focus/core';
 import HabitRow from '../components/HabitRow.vue';
 import PageHeading from '../components/PageHeading.vue';
+import { useTodayStats } from '../composables/useTodayStats';
 import { useUserCollection } from '../composables/useUserCollection';
 
 const { t } = useI18n();
 const { items: habits, loading, save, remove } = useUserCollection<Habit>('habits', 'createdAt');
+
+const todayStats = useTodayStats();
 
 const name = shallowRef('');
 const type = shallowRef<HabitTargetType>('focusMinutes');
@@ -56,6 +59,6 @@ async function add() {
   <p v-if="!loading && habits.length === 0" class="text-on-surface-muted">{{ t('habits.empty') }}</p>
 
   <ul v-else>
-    <HabitRow v-for="habit in habits" :id="habit.id" :key="habit.id" :habit="habit" @remove="remove(habit.id)" />
+    <HabitRow v-for="habit in habits" :id="habit.id" :key="habit.id" :habit="habit" :stats="todayStats" @remove="remove(habit.id)" />
   </ul>
 </template>

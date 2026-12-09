@@ -83,6 +83,7 @@ class SessionListener(
     }
 
     private fun publish(policy: Policy?) {
+        Log.i(TAG, "policy: ${policy?.mode} packages=${policy?.packages?.size ?: 0} endsAt=${policy?.endsAtMs}")
         store.save(policy)
         reportDevice(enforcing = policy != null)
     }

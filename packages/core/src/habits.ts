@@ -29,6 +29,27 @@ export function evaluateHabitTarget(habit: Habit, stats: DayStats): { value: num
   return null;
 }
 
+export interface HabitProgress {
+  unit: 'minutes' | 'sessions' | null;
+  current: number;
+  goal: number;
+  done: boolean;
+}
+
+/** Today's progress toward a habit; `logged` is whether a completion log already exists for today. */
+export function habitProgress(habit: Habit, stats: DayStats, logged: boolean): HabitProgress {
+  const { type, value } = habit.target;
+  if (type === 'manual' || value <= 0) return { unit: null, current: 0, goal: 0, done: logged };
+  const raw = type === 'focusMinutes' ? Math.floor(stats.focusMs / 60_000) : stats.sessions;
+  const current = Math.min(raw, value);
+  return {
+    unit: type === 'focusMinutes' ? 'minutes' : 'sessions',
+    current,
+    goal: value,
+    done: logged || raw >= value,
+  };
+}
+
 const toDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
 function previousDay(day: string): string {

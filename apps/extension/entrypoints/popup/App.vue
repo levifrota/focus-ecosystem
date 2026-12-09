@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { browser } from 'wxt/browser';
-import { computed, onScopeDispose, shallowRef, watch } from 'vue';
+import { computed, onScopeDispose, shallowRef, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { createIdleSession, remainingMs, shouldBlock, type BlockMode, type SessionMode } from '@focus/core';
 import { ChoiceGroup, LiveAnnouncer, TimerDisplay, useAnnouncer, usePreferencesStore, useTimerAnnouncements } from '@focus/ui';
@@ -40,6 +40,14 @@ const mode = shallowRef<SessionMode>('pomodoro');
 const blockMode = shallowRef<BlockMode>('strict');
 const blocklistId = shallowRef<string | null>(null);
 const failure = shallowRef<FailureReason | null>(null);
+
+// Blocking with no list would block nothing, so keep one selected.
+watchEffect(() => {
+  const lists = state.value.blocklists;
+  if (blockMode.value === 'off' || lists.some((l) => l.id === blocklistId.value)) return;
+  blocklistId.value = lists[0]?.id ?? null;
+});
+const canStart = computed(() => blockMode.value === 'off' || blocklistId.value !== null);
 
 const modeOptions = computed(() => [
   { value: 'pomodoro' as SessionMode, label: t('timer.mode.pomodoro') },
@@ -82,12 +90,12 @@ const openOptions = () => browser.runtime.openOptionsPage();
         <ChoiceGroup v-model="blockMode" :legend="t('timer.blockMode.label')" :options="blockOptions" />
         <div v-if="blockMode !== 'off'">
           <label for="blocklist" class="mb-1 block font-semibold">{{ t('timer.blocklist.label') }}</label>
-          <select id="blocklist" v-model="blocklistId" class="field">
-            <option :value="null">{{ t('timer.blocklist.none') }}</option>
+          <p v-if="state.blocklists.length === 0" class="text-on-surface-muted">{{ t('timer.blocklist.required') }}</p>
+          <select v-else id="blocklist" v-model="blocklistId" class="field">
             <option v-for="list in state.blocklists" :key="list.id" :value="list.id">{{ list.name }}</option>
           </select>
         </div>
-        <button type="submit" class="btn btn-primary">{{ t('timer.start') }}</button>
+        <button type="submit" class="btn btn-primary" :disabled="!canStart">{{ t('timer.start') }}</button>
       </form>
 
       <div v-else class="flex flex-wrap justify-center gap-3">

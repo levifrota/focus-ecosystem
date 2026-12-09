@@ -2,6 +2,7 @@ package app.focus.blocker
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.view.inputmethod.InputMethodManager
 import app.focus.policy.Decision
 import app.focus.policy.PolicyEngine
@@ -16,6 +17,7 @@ object Enforcer {
         val store = PolicyStore(app)
         val decision = engine(app).decide(packageName, store.load(), nowMs, store.allowances())
 
+        if (decision != Decision.Allow) Log.i("FocusBlocker", "$packageName -> $decision")
         when (decision) {
             Decision.Allow -> Unit
             Decision.Block -> show(app, packageName, mindful = false, delaySec = 0, nowMs = nowMs)

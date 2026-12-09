@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Focus" },
+  "app": {
+    "name": "Focus"
+  },
   "nav": {
     "main": "Navegação principal",
     "skipToContent": "Pular para o conteúdo principal",
@@ -85,11 +87,17 @@
     },
     "blocklist": {
       "label": "Lista de bloqueio",
-      "none": "Nenhuma"
+      "none": "Nenhuma",
+      "required": "Crie uma lista de bloqueio para escolher o que será bloqueado, ou desative o bloqueio.",
+      "create": "Criar lista de bloqueio"
     },
     "blocking": {
       "active": "Bloqueio ativado",
-      "inactive": "Bloqueio desativado"
+      "inactive": "Bloqueio desativado",
+      "on": "Bloqueio ativado: {name}",
+      "noList": "Bloqueio ativado, mas nenhuma lista foi selecionada",
+      "planOff": "Bloqueio desativado nesta sessão",
+      "plan": "Vai bloquear {name}: {domains} sites, {apps} apps"
     },
     "blockMode": {
       "label": "Bloqueio",
@@ -144,7 +152,15 @@
     "todayDone": "Concluído hoje",
     "todayOpen": "Ainda não concluído",
     "markDone": "Concluir hoje: {name}",
-    "undo": "Desfazer hoje: {name}"
+    "undo": "Desfazer hoje: {name}",
+    "today": "Hábitos de hoje",
+    "startFocus": "Iniciar foco",
+    "doneButton": "Marcar como feito",
+    "undoButton": "Desfazer",
+    "progress": {
+      "minutes": "{current} de {goal} minutos de foco hoje",
+      "sessions": "{current} de {goal} sessões hoje"
+    }
   },
   "blocklists": {
     "title": "Listas de bloqueio",
@@ -212,11 +228,26 @@
     "needsAccess": "Conceda primeiro a acessibilidade ou o acesso de uso e depois ative o bloqueio.",
     "nativeSignedOut": "Este celular ainda não está conectado à sua conta, então sessões iniciadas em outros dispositivos não bloquearão apps aqui. Saia e entre novamente.",
     "permission": {
-      "accessibility": { "name": "Serviço de acessibilidade", "why": "Detecta qual app está aberto para bloqueá-lo na hora." },
-      "usageAccess": { "name": "Acesso de uso", "why": "Detecção alternativa quando o serviço de acessibilidade está desligado." },
-      "overlay": { "name": "Exibir sobre outros apps", "why": "Mostra a tela de bloqueio por cima do app bloqueado." },
-      "notifications": { "name": "Notificações", "why": "Mostra o aviso de que o bloqueio está ativo." },
-      "batteryOptimization": { "name": "Uso irrestrito da bateria", "why": "Impede que o celular encerre o bloqueador em segundo plano." }
+      "accessibility": {
+        "name": "Serviço de acessibilidade",
+        "why": "Detecta qual app está aberto para bloqueá-lo na hora."
+      },
+      "usageAccess": {
+        "name": "Acesso de uso",
+        "why": "Detecção alternativa quando o serviço de acessibilidade está desligado."
+      },
+      "overlay": {
+        "name": "Exibir sobre outros apps",
+        "why": "Mostra a tela de bloqueio por cima do app bloqueado."
+      },
+      "notifications": {
+        "name": "Notificações",
+        "why": "Mostra o aviso de que o bloqueio está ativo."
+      },
+      "batteryOptimization": {
+        "name": "Uso irrestrito da bateria",
+        "why": "Impede que o celular encerre o bloqueador em segundo plano."
+      }
     },
     "apps": {
       "choose": "Escolher apps",

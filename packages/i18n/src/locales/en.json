@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Focus" },
+  "app": {
+    "name": "Focus"
+  },
   "nav": {
     "main": "Main navigation",
     "skipToContent": "Skip to main content",
@@ -85,11 +87,17 @@
     },
     "blocklist": {
       "label": "Blocklist",
-      "none": "None"
+      "none": "None",
+      "required": "Create a blocklist to choose what gets blocked, or turn blocking off.",
+      "create": "Create a blocklist"
     },
     "blocking": {
       "active": "Blocking is on",
-      "inactive": "Blocking is off"
+      "inactive": "Blocking is off",
+      "on": "Blocking is on: {name}",
+      "noList": "Blocking is on, but no blocklist is selected",
+      "planOff": "Blocking is off for this session",
+      "plan": "Will block {name}: {domains} websites, {apps} apps"
     },
     "blockMode": {
       "label": "Blocking",
@@ -144,7 +152,15 @@
     "todayDone": "Done today",
     "todayOpen": "Not done yet",
     "markDone": "Mark done today: {name}",
-    "undo": "Undo today: {name}"
+    "undo": "Undo today: {name}",
+    "today": "Today's habits",
+    "startFocus": "Start focus",
+    "doneButton": "Mark done",
+    "undoButton": "Undo",
+    "progress": {
+      "minutes": "{current} of {goal} focus minutes today",
+      "sessions": "{current} of {goal} sessions today"
+    }
   },
   "blocklists": {
     "title": "Blocklists",
@@ -212,11 +228,26 @@
     "needsAccess": "Grant the accessibility or usage access first, then turn blocking on.",
     "nativeSignedOut": "This phone is not connected to your account yet, so sessions started on other devices will not block apps here. Sign out and sign in again.",
     "permission": {
-      "accessibility": { "name": "Accessibility service", "why": "Detects which app is open so it can be blocked instantly." },
-      "usageAccess": { "name": "Usage access", "why": "Backup detection when the accessibility service is off." },
-      "overlay": { "name": "Display over other apps", "why": "Shows the block screen on top of the blocked app." },
-      "notifications": { "name": "Notifications", "why": "Shows the notice that blocking is active." },
-      "batteryOptimization": { "name": "Unrestricted battery use", "why": "Stops your phone from shutting the blocker down in the background." }
+      "accessibility": {
+        "name": "Accessibility service",
+        "why": "Detects which app is open so it can be blocked instantly."
+      },
+      "usageAccess": {
+        "name": "Usage access",
+        "why": "Backup detection when the accessibility service is off."
+      },
+      "overlay": {
+        "name": "Display over other apps",
+        "why": "Shows the block screen on top of the blocked app."
+      },
+      "notifications": {
+        "name": "Notifications",
+        "why": "Shows the notice that blocking is active."
+      },
+      "batteryOptimization": {
+        "name": "Unrestricted battery use",
+        "why": "Stops your phone from shutting the blocker down in the background."
+      }
     },
     "apps": {
       "choose": "Choose apps",
