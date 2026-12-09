@@ -21,6 +21,18 @@ export function createAppRouter(i18n: ReturnType<typeof createAppI18n>) {
         meta: { titleKey: 'auth.signIn', public: true },
       },
       {
+        path: '/sign-up',
+        name: 'sign-up',
+        component: () => import('../views/SignUpView.vue'),
+        meta: { titleKey: 'auth.createTitle', public: true },
+      },
+      {
+        path: '/forgot-password',
+        name: 'forgot-password',
+        component: () => import('../views/ForgotPasswordView.vue'),
+        meta: { titleKey: 'auth.forgotTitle', public: true },
+      },
+      {
         path: '/',
         name: 'timer',
         component: () => import('../views/TimerView.vue'),

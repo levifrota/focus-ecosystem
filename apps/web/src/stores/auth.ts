@@ -4,6 +4,7 @@ import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -11,7 +12,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { auth } from '../lib/firebase';
-import { authErrorKey } from '../lib/authErrors';
+import { authErrorKey, isAuthCancelled } from '../lib/authErrors';
 import { nativeAuth } from '../native/nativeAuth';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -35,14 +36,16 @@ export const useAuthStore = defineStore('auth', () => {
       console.warn('[focus] native sign-in failed', cause);
     }
   }
-  async function attempt(action: () => Promise<unknown>): Promise<boolean> {
+  async function attempt(action: () => Promise<unknown>, fallbackKey = 'auth.error'): Promise<boolean> {
     failed.value = false;
     try {
       await action();
       return true;
     } catch (cause) {
+      const code = (cause as { code?: string } | null)?.code;
+      if (isAuthCancelled(code)) return false;
       console.error('[focus] authentication failed', cause);
-      errorKey.value = authErrorKey((cause as { code?: string } | null)?.code);
+      errorKey.value = authErrorKey(code, fallbackKey);
       failed.value = true;
       return false;
     }
@@ -69,7 +72,19 @@ export const useAuthStore = defineStore('auth', () => {
         const idToken = await nativeAuth.signInWithGoogle();
         if (idToken) await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
         else await signInWithPopup(auth, new GoogleAuthProvider());
+      }, 'auth.errors.google'),
+    resetPassword: (email: string) =>
+      attempt(async () => {
+        try {
+          await sendPasswordResetEmail(auth, email);
+        } catch (cause) {
+          // Do not reveal which emails have an account.
+          if ((cause as { code?: string } | null)?.code !== 'auth/user-not-found') throw cause;
+        }
       }),
+    clearError: () => {
+      failed.value = false;
+    },
     signOut: async () => {
       await nativeAuth.signOut().catch(() => {});
       await fbSignOut(auth);

@@ -13,7 +13,9 @@ export const nativeAuth = {
   async signInWithGoogle(): Promise<string | null> {
     if (!isNative()) return null;
     const result = await FirebaseAuthentication.signInWithGoogle();
-    return result.credential?.idToken ?? null;
+    const idToken = result.credential?.idToken;
+    if (!idToken) throw Object.assign(new Error('Google returned no ID token'), { code: 'no-id-token' });
+    return idToken;
   },
   async signOut(): Promise<void> {
     if (isNative()) await FirebaseAuthentication.signOut();

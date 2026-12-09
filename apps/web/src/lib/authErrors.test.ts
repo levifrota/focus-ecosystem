@@ -1,5 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { authErrorKey } from './authErrors';
+import { authErrorKey, isAuthCancelled } from './authErrors';
+
+describe('isAuthCancelled', () => {
+  it.each(['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'SIGN_IN_CANCELED', 'CANCELED'])(
+    'treats %s as the user backing out',
+    (code) => {
+      expect(isAuthCancelled(code)).toBe(true);
+    },
+  );
+
+  it('does not hide real failures', () => {
+    expect(isAuthCancelled('auth/network-request-failed')).toBe(false);
+    expect(isAuthCancelled(undefined)).toBe(false);
+  });
+});
+
+describe('authErrorKey fallback', () => {
+  it('uses the given fallback for unknown codes only', () => {
+    expect(authErrorKey('10', 'auth.errors.google')).toBe('auth.errors.google');
+    expect(authErrorKey('auth/network-request-failed', 'auth.errors.google')).toBe('auth.errors.network');
+  });
+});
 
 describe('authErrorKey', () => {
   it.each([

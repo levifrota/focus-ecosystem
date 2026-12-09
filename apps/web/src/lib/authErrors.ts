@@ -13,6 +13,13 @@ const KEYS: Record<string, string> = {
 };
 
 /** Message key for a Firebase error code; the web SDK prefixes codes with `auth/`, native plugins may not. */
-export function authErrorKey(code: string | undefined): string {
-  return KEYS[(code ?? '').replace(/^auth\//, '')] ?? 'auth.error';
+export function authErrorKey(code: string | undefined, fallback = 'auth.error'): string {
+  return KEYS[(code ?? '').replace(/^auth\//, '')] ?? fallback;
+}
+
+const CANCELLED = new Set(['popup-closed-by-user', 'cancelled-popup-request', 'SIGN_IN_CANCELED', 'CANCELED']);
+
+/** The user dismissed the Google account picker; that is not an error worth showing. */
+export function isAuthCancelled(code: string | undefined): boolean {
+  return CANCELLED.has((code ?? '').replace(/^auth\//, ''));
 }
