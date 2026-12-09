@@ -51,7 +51,7 @@ Required once per Firebase project; without it the apps sign in but every sessio
 3. Log in and deploy the security rules and indexes (the project id is in `infra/firebase/.firebaserc`):
 
 ```bash
-cd infra/firebase && pnpm exec firebase login && pnpm deploy
+cd infra/firebase && pnpm exec firebase login && pnpm run deploy:firestore
 ```
 
 ## Deploy the web app to Cloudflare Pages
