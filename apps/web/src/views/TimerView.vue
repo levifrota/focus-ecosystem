@@ -3,6 +3,7 @@ import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChoiceGroup, TimerDisplay } from '@focus/ui';
 import type { BlockMode, SessionMode } from '@focus/core';
+import { countEnforcingDevices } from '@focus/core';
 import PageHeading from '../components/PageHeading.vue';
 import { useUserCollection } from '../composables/useUserCollection';
 import { useFocusStore } from '../stores/focus';
@@ -10,6 +11,8 @@ import { useFocusStore } from '../stores/focus';
 const { t } = useI18n();
 const focus = useFocusStore();
 const { items: blocklists } = useUserCollection<{ name: string }>('blocklists', 'createdAt');
+const { items: devices } = useUserCollection<{ enforcing: boolean; lastSeenAt: number }>('devices', 'lastSeenAt');
+const blockingDevices = computed(() => countEnforcingDevices(devices.value, Date.now()));
 
 const mode = shallowRef<SessionMode>('pomodoro');
 const isIdle = computed(() => focus.session.status === 'idle');
@@ -43,6 +46,10 @@ const blockOptions = computed(() =>
     <p class="font-semibold">
       <span aria-hidden="true">{{ focus.blocking ? '■' : '□' }}</span>
       {{ focus.blocking ? t('timer.blocking.active') : t('timer.blocking.inactive') }}
+    </p>
+
+    <p v-if="!isIdle && blockingDevices > 0" class="text-on-surface-muted">
+      {{ t('timer.devices', blockingDevices) }}
     </p>
 
     <p v-if="focus.error" role="alert" class="font-semibold text-danger">

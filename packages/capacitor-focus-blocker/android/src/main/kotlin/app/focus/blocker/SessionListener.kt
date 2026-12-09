@@ -1,6 +1,7 @@
 package app.focus.blocker
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import app.focus.policy.Policy
 import app.focus.policy.SessionPolicyMapper
@@ -19,6 +20,8 @@ class SessionListener(
 ) {
     private var authListener: FirebaseAuth.AuthStateListener? = null
     private var sessionRegistration: ListenerRegistration? = null
+    private var currentUid: String? = null
+    private var reportedEnforcing: Boolean? = null
 
     /** Returns false when Firebase is not configured (no google-services.json), so the caller can report it. */
     fun start(): Boolean {
@@ -43,10 +46,13 @@ class SessionListener(
     private fun attach(uid: String?) {
         sessionRegistration?.remove()
         sessionRegistration = null
+        currentUid = uid
+        reportedEnforcing = null
         if (uid == null) {
-            store.save(null)
+            publish(null)
             return
         }
+        reportDevice(enforcing = false)
 
         val db = FirebaseFirestore.getInstance()
         sessionRegistration = db.document("users/$uid/runtime/activeSession").addSnapshotListener { snapshot, error ->
@@ -56,7 +62,7 @@ class SessionListener(
             }
             val session = snapshot?.data
             if (session == null) {
-                store.save(null)
+                publish(null)
                 return@addSnapshotListener
             }
             resolve(db, uid, session)
@@ -76,7 +82,30 @@ class SessionListener(
             .addOnFailureListener { Log.w(TAG, "Could not load blocklist", it) }
     }
 
-    private fun publish(policy: Policy?) = store.save(policy)
+    private fun publish(policy: Policy?) {
+        store.save(policy)
+        reportDevice(enforcing = policy != null)
+    }
+
+    /** Lets the other devices show "blocking on N devices"; only written when the state changes. */
+    private fun reportDevice(enforcing: Boolean) {
+        val uid = currentUid ?: return
+        if (enforcing == reportedEnforcing) return
+        reportedEnforcing = enforcing
+        FirebaseFirestore.getInstance().document("users/$uid/devices/${store.deviceId}")
+            .set(
+                mapOf(
+                    "type" to "android",
+                    "name" to Build.MODEL.ifBlank { "Android" }.take(100),
+                    "enforcing" to enforcing,
+                    "lastSeenAt" to System.currentTimeMillis(),
+                ),
+            )
+            .addOnFailureListener {
+                reportedEnforcing = null
+                Log.w(TAG, "Could not report device state", it)
+            }
+    }
 
     private companion object {
         const val TAG = "FocusBlocker"
