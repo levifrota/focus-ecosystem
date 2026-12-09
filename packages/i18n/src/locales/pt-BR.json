@@ -27,8 +27,25 @@
     "email": "E-mail",
     "password": "Senha",
     "google": "Continuar com o Google",
+    "showPassword": "Mostrar",
+    "hidePassword": "Ocultar",
+    "createTitle": "Crie sua conta",
+    "createSubmit": "Criar conta",
+    "confirmPassword": "Confirmar senha",
+    "passwordHint": "Pelo menos 6 caracteres",
+    "forgotLink": "Esqueceu a senha?",
+    "forgotTitle": "Redefinir senha",
+    "forgotIntro": "Informe seu e-mail e enviaremos um link para você escolher uma nova senha.",
+    "forgotSubmit": "Enviar link",
+    "forgotSent": "Se existir uma conta com este e-mail, o link de redefinição está a caminho. Confira a caixa de entrada e o spam.",
+    "noAccount": "Primeira vez aqui?",
+    "haveAccount": "Já tem uma conta?",
+    "backToSignIn": "Voltar para o login",
+    "or": "ou",
     "error": "Não foi possível entrar. Verifique os dados e tente novamente.",
     "errors": {
+      "mismatch": "As senhas não coincidem.",
+      "google": "Falha no login com Google. Esta versão do app pode não estar registrada no Firebase.",
       "invalid": "E-mail ou senha incorretos.",
       "emailInUse": "Este e-mail já tem uma conta. Tente entrar.",
       "weakPassword": "Escolha uma senha com pelo menos 6 caracteres.",
@@ -60,7 +77,12 @@
       "paused": "Pausado"
     },
     "cycle": "Ciclo {current} de {total}",
-    "conflict": "Outro dispositivo alterou a sessão ao mesmo tempo. Tente novamente.",
+    "errors": {
+      "conflict": "Outro dispositivo alterou a sessão ao mesmo tempo. Tente novamente.",
+      "offline": "Você está offline. Verifique a conexão e tente novamente.",
+      "denied": "O servidor recusou a solicitação. O banco Firestore ou suas regras de segurança ainda não foram configurados neste projeto.",
+      "failed": "Não foi possível atualizar a sessão. Tente novamente."
+    },
     "blocklist": {
       "label": "Lista de bloqueio",
       "none": "Nenhuma"
@@ -173,6 +195,8 @@
   },
   "android": {
     "title": "Bloqueio de apps",
+    "setupBanner": "O bloqueio de apps ainda não está ativo neste celular.",
+    "setupAction": "Configurar",
     "intro": "O Android exige alguns acessos especiais antes que o Focus possa bloquear apps. Cada um abre as configurações do celular; volte aqui depois.",
     "notAvailable": "O bloqueio de apps só está disponível no aplicativo Android.",
     "disclosure": "O Focus usa o serviço de acessibilidade apenas para detectar qual app está aberto e bloquear os apps que você escolheu durante uma sessão de foco. Ele não lê o conteúdo da tela nem coleta dados.",
@@ -224,6 +248,8 @@
   },
   "settings": {
     "title": "Configurações",
+    "account": "Conta",
+    "signedInAs": "Conectado como {email}",
     "language": "Idioma",
     "theme": {
       "label": "Tema de cores",

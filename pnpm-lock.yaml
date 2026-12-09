@@ -147,6 +147,9 @@ importers:
       '@focus/ui-tokens':
         specifier: workspace:*
         version: link:../../packages/ui-tokens
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: ^5.3.1
+        version: 5.3.1
       firebase:
         specifier: ^13.4.0
         version: 13.4.0
@@ -1043,6 +1046,9 @@ packages:
 
   '@firebase/webchannel-wrapper@1.0.7':
     resolution: {integrity: sha512-phBFwieDLvkZGYN9CE9ZFNEIoBVksprzsnCzQejCmCHtgwCXReeuRpoEGN9C4EbhONztv8NRV1tau6Rb9pONwQ==}
+
+  '@fontsource-variable/bricolage-grotesque@5.3.1':
+    resolution: {integrity: sha512-fa9c5GsthD47je1Lx62e/n5/fFnVwnpi5pzVgWGeCwhuNuJF6Bcw8Uoocj+QdJwxeER1QyiOF4rMlc4kuEGVhQ==}
 
   '@google-cloud/cloud-sql-connector@1.13.1':
     resolution: {integrity: sha512-BE7FC8JUgFBmvZQFehIzhGz1jEwQAx7jr2KNPERdgJqFIko0/WyvJuLxnb0pXNCwrmwqIX9bNxquE6PCevuiOw==}
@@ -7189,6 +7195,8 @@ snapshots:
       tslib: 2.9.1
 
   '@firebase/webchannel-wrapper@1.0.7': {}
+
+  '@fontsource-variable/bricolage-grotesque@5.3.1': {}
 
   '@google-cloud/cloud-sql-connector@1.13.1':
     dependencies:

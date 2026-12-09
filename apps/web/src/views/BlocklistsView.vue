@@ -2,6 +2,7 @@
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { parseDomainList, type BlockMode } from '@focus/core';
+import AppIcon from '../components/AppIcon.vue';
 import AppPicker from '../components/AppPicker.vue';
 import PageHeading from '../components/PageHeading.vue';
 import { useUserCollection } from '../composables/useUserCollection';
@@ -75,13 +76,13 @@ async function submit() {
 <template>
   <PageHeading>{{ t('blocklists.title') }}</PageHeading>
 
-  <form class="mb-6 flex flex-col gap-4" @submit.prevent="submit">
+  <form class="panel mb-6 flex flex-col gap-4" @submit.prevent="submit">
     <div>
-      <label for="bl-name" class="mb-1 block font-semibold">{{ t('blocklists.nameLabel') }}</label>
+      <label for="bl-name" class="field-label">{{ t('blocklists.nameLabel') }}</label>
       <input id="bl-name" v-model="name" type="text" maxlength="100" required class="field" />
     </div>
     <div>
-      <label for="bl-domains" class="mb-1 block font-semibold">{{ t('blocklists.domains') }}</label>
+      <label for="bl-domains" class="field-label">{{ t('blocklists.domains') }}</label>
       <textarea
         id="bl-domains"
         v-model="domainsText"
@@ -98,7 +99,7 @@ async function submit() {
     </div>
     <AppPicker v-if="native" v-model="selectedPackages" />
     <div v-else>
-      <label for="bl-packages" class="mb-1 block font-semibold">{{ t('blocklists.apps') }}</label>
+      <label for="bl-packages" class="field-label">{{ t('blocklists.apps') }}</label>
       <textarea
         id="bl-packages"
         v-model="packagesText"
@@ -109,7 +110,7 @@ async function submit() {
       <p id="bl-packages-hint" class="text-sm text-on-surface-muted">{{ t('blocklists.packagesHint') }}</p>
     </div>
     <div>
-      <label for="bl-mode" class="mb-1 block font-semibold">{{ t('blocklists.defaultMode') }}</label>
+      <label for="bl-mode" class="field-label">{{ t('blocklists.defaultMode') }}</label>
       <select id="bl-mode" v-model="defaultMode" class="field">
         <option v-for="mode in modes" :key="mode" :value="mode">{{ t(`timer.blockMode.${mode}`) }}</option>
       </select>
@@ -120,15 +121,11 @@ async function submit() {
     </div>
   </form>
 
-  <p v-if="!loading && lists.length === 0">{{ t('blocklists.empty') }}</p>
+  <p v-if="!loading && lists.length === 0" class="text-on-surface-muted">{{ t('blocklists.empty') }}</p>
 
-  <ul v-else class="flex flex-col gap-3">
-    <li
-      v-for="list in lists"
-      :key="list.id"
-      class="flex flex-wrap items-center gap-3 rounded-lg border-2 border-border bg-surface-raised p-3"
-    >
-      <div class="min-w-40 flex-1">
+  <ul v-else>
+    <li v-for="list in lists" :key="list.id" class="row">
+      <div class="min-w-0 flex-1 basis-40">
         <p class="font-semibold">{{ list.name }}</p>
         <p class="text-sm text-on-surface-muted">
           {{ t('blocklists.counts', { domains: list.domains.length, apps: list.androidPackages.length }) }}
@@ -139,11 +136,11 @@ async function submit() {
       </button>
       <button
         type="button"
-        class="btn btn-danger"
+        class="btn btn-quiet text-danger"
         :aria-label="t('blocklists.deleteLabel', { name: list.name })"
         @click="remove(list.id)"
       >
-        {{ t('common.delete') }}
+        <AppIcon name="trash" />
       </button>
     </li>
   </ul>

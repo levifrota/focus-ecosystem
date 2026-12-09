@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink, RouterView } from 'vue-router';
 import { FocusBlocker } from '@focus/capacitor-focus-blocker';
 import { LiveAnnouncer, useAnnouncer, usePreferencesStore, useTimerAnnouncements } from '@focus/ui';
+import AppIcon from './components/AppIcon.vue';
 import { useAuthStore } from './stores/auth';
 import { useFocusStore } from './stores/focus';
 import { useProfileSync } from './composables/useProfileSync';
@@ -34,15 +35,13 @@ watchEffect(() => {
   document.documentElement.lang = preferences.prefs.locale;
 });
 
-const links = computed(() => [
-  { name: 'timer', key: 'nav.timer' },
-  { name: 'tasks', key: 'nav.tasks' },
-  { name: 'habits', key: 'nav.habits' },
-  { name: 'blocklists', key: 'nav.blocklists' },
-  { name: 'insights', key: 'nav.insights' },
-  ...(isNative() ? [{ name: 'android', key: 'nav.android' }] : []),
-  { name: 'settings', key: 'nav.settings' },
-]);
+const links = [
+  { name: 'timer', key: 'nav.timer', icon: 'timer' },
+  { name: 'tasks', key: 'nav.tasks', icon: 'tasks' },
+  { name: 'habits', key: 'nav.habits', icon: 'habits' },
+  { name: 'blocklists', key: 'nav.blocklists', icon: 'blocklists' },
+  { name: 'insights', key: 'nav.insights', icon: 'insights' },
+] as const;
 
 // The native block screen mirrors the user's theme, text size and language.
 if (isNative()) {
@@ -57,33 +56,52 @@ if (isNative()) {
 <template>
   <a
     href="#main"
-    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:text-on-accent"
   >
     {{ t('nav.skipToContent') }}
   </a>
 
-  <header class="border-b-2 border-border">
-    <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-      <span class="text-xl font-bold">{{ t('app.name') }}</span>
-      <nav v-if="auth.user" :aria-label="t('nav.main')">
-        <ul class="flex flex-wrap gap-x-4 gap-y-1">
-          <li v-for="link in links" :key="link.name">
-            <RouterLink
-              :to="{ name: link.name }"
-              class="inline-flex min-h-11 items-center px-1 underline-offset-4 hover:underline aria-[current=page]:font-bold aria-[current=page]:underline"
-            >
-              {{ t(link.key) }}
-            </RouterLink>
-          </li>
-        </ul>
-      </nav>
-      <button v-if="auth.user" type="button" class="btn" @click="auth.signOut()">
-        {{ t('auth.signOut') }}
-      </button>
-    </div>
+  <header class="mx-auto flex max-w-4xl items-center gap-4 px-5 pb-2" :style="{ paddingTop: 'calc(var(--inset-top) + 1rem)' }">
+    <RouterLink :to="{ name: 'timer' }" class="flex items-center gap-2 text-2xl font-bold tracking-tight">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" class="text-accent">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5" />
+        <path d="M4 18q4-3 8 0t8 0 8 0v2a12 12 0 0 1-24 0z" fill="currentColor" />
+      </svg>
+      {{ t('app.name') }}
+    </RouterLink>
+
+    <nav
+      v-if="auth.user"
+      :aria-label="t('nav.main')"
+      class="fixed inset-x-0 bottom-0 z-40 border-t border-border/40 bg-surface-raised lg:static lg:ml-auto lg:border-0 lg:bg-transparent"
+      :style="{ paddingBottom: 'var(--inset-bottom)' }"
+    >
+      <ul class="mx-auto grid max-w-xl grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] gap-x-1 px-2 pt-1.5 pb-1.5 lg:flex lg:max-w-none lg:gap-1 lg:p-0">
+        <li v-for="link in links" :key="link.name" class="min-w-0 lg:flex-none">
+          <RouterLink
+            :to="{ name: link.name }"
+            class="group flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-center text-[0.7rem] leading-tight font-semibold [overflow-wrap:anywhere] text-on-surface-muted lg:min-h-12 lg:flex-row lg:gap-2 lg:px-4 lg:text-base aria-[current=page]:text-accent"
+          >
+            <span class="rounded-full px-3 py-1 group-aria-[current=page]:bg-accent/15 lg:p-0 lg:group-aria-[current=page]:bg-transparent">
+              <AppIcon :name="link.icon" />
+            </span>
+            {{ t(link.key) }}
+          </RouterLink>
+        </li>
+      </ul>
+    </nav>
+
+    <RouterLink
+      v-if="auth.user"
+      :to="{ name: 'settings' }"
+      :aria-label="t('nav.settings')"
+      class="btn btn-quiet ml-auto !px-3 lg:ml-1"
+    >
+      <AppIcon name="settings" />
+    </RouterLink>
   </header>
 
-  <main id="main" class="mx-auto max-w-4xl px-4 py-6">
+  <main id="main" class="mx-auto max-w-4xl px-5 pt-4 pb-32 lg:pb-12">
     <RouterView />
   </main>
 

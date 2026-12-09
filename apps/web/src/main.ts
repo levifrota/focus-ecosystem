@@ -4,7 +4,7 @@ import { createAppI18n } from '@focus/i18n';
 import { usePreferencesStore } from '@focus/ui';
 import App from './App.vue';
 import { createAppRouter } from './router';
-import './style.css';
+import './app.css';
 
 const app = createApp(App);
 app.use(createPinia());

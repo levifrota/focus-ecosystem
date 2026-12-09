@@ -33,13 +33,13 @@ async function add() {
 <template>
   <PageHeading>{{ t('habits.title') }}</PageHeading>
 
-  <form class="mb-6 flex flex-wrap items-end gap-3" @submit.prevent="add">
-    <div class="min-w-48 flex-1">
-      <label for="habit-name" class="mb-1 block font-semibold">{{ t('habits.nameLabel') }}</label>
+  <form class="panel mb-6 flex flex-wrap items-end gap-3" @submit.prevent="add">
+    <div class="min-w-0 flex-1 basis-48">
+      <label for="habit-name" class="field-label">{{ t('habits.nameLabel') }}</label>
       <input id="habit-name" v-model="name" type="text" maxlength="100" required class="field" />
     </div>
     <div>
-      <label for="habit-type" class="mb-1 block font-semibold">{{ t('habits.target.label') }}</label>
+      <label for="habit-type" class="field-label">{{ t('habits.target.label') }}</label>
       <select id="habit-type" v-model="type" class="field">
         <option v-for="option in targetTypes" :key="option" :value="option">
           {{ t(`habits.target.${option}`) }}
@@ -47,15 +47,15 @@ async function add() {
       </select>
     </div>
     <div v-if="needsValue">
-      <label for="habit-value" class="mb-1 block font-semibold">{{ t('habits.valueLabel') }}</label>
+      <label for="habit-value" class="field-label">{{ t('habits.valueLabel') }}</label>
       <input id="habit-value" v-model.number="value" type="number" min="1" max="1440" class="field w-28" />
     </div>
     <button type="submit" class="btn btn-primary">{{ t('habits.addButton') }}</button>
   </form>
 
-  <p v-if="!loading && habits.length === 0">{{ t('habits.empty') }}</p>
+  <p v-if="!loading && habits.length === 0" class="text-on-surface-muted">{{ t('habits.empty') }}</p>
 
-  <ul v-else class="flex flex-col gap-3">
+  <ul v-else>
     <HabitRow v-for="habit in habits" :id="habit.id" :key="habit.id" :habit="habit" @remove="remove(habit.id)" />
   </ul>
 </template>

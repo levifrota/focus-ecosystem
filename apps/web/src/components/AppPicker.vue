@@ -21,14 +21,14 @@ const visible = computed(() => {
 
 <template>
   <fieldset class="min-w-0">
-    <legend class="mb-2 font-semibold">{{ t('blocklists.apps') }}</legend>
-    <label for="app-search" class="mb-1 block">{{ t('android.apps.search') }}</label>
+    <legend class="field-label">{{ t('blocklists.apps') }}</legend>
+    <label for="app-search" class="field-label">{{ t('android.apps.search') }}</label>
     <input id="app-search" v-model="query" type="search" class="field mb-2" />
     <p role="status" class="mb-2 text-sm text-on-surface-muted">{{ t('android.apps.selected', selected.length) }}</p>
-    <ul class="max-h-80 overflow-y-auto rounded-lg border-2 border-border">
+    <ul class="max-h-80 overflow-y-auto rounded-2xl border-2 border-border bg-surface">
       <li v-for="app in visible" :key="app.packageName" class="border-b border-border last:border-b-0">
         <label class="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2">
-          <input v-model="selected" type="checkbox" :value="app.packageName" class="size-5" />
+          <input v-model="selected" type="checkbox" :value="app.packageName" class="size-5 accent-(--accent)" />
           <span>{{ app.label }}</span>
         </label>
       </li>

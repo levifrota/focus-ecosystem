@@ -51,7 +51,7 @@ const announceOptions = [0, 1, 5, 10, 15];
     <ChoiceGroup v-model="theme" :legend="t('settings.theme.label')" :options="themeOptions" />
     <ChoiceGroup v-model="fontScale" :legend="t('settings.fontScale.label')" :options="fontOptions" />
     <div>
-      <label for="announce" class="mb-1 block text-base font-semibold">
+      <label for="announce" class="mb-1 block text-sm font-semibold text-on-surface-muted">
         {{ t('settings.announcements.label') }}
       </label>
       <select id="announce" v-model.number="announceEveryMin" class="field max-w-xs">

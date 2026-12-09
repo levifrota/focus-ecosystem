@@ -5,6 +5,7 @@ import { dayKey, habitStreak, type Habit } from '@focus/core';
 import { saveItem, watchCollection, removeItem } from '@focus/firebase';
 import { db } from '../lib/firebase';
 import { timeZone } from '../lib/device';
+import AppIcon from './AppIcon.vue';
 import { useAuthStore } from '../stores/auth';
 
 const { habit, id } = defineProps<{ habit: Habit; id: string }>();
@@ -42,8 +43,8 @@ const toggle = () =>
 </script>
 
 <template>
-  <li class="flex flex-wrap items-center gap-3 rounded-lg border-2 border-border bg-surface-raised p-3">
-    <div class="min-w-40 flex-1">
+  <li class="row">
+    <div class="min-w-0 flex-1 basis-40">
       <p class="font-semibold">{{ habit.name }}</p>
       <p class="text-sm text-on-surface-muted">
         {{ t(`habits.target.${habit.target.type}`)
@@ -62,15 +63,15 @@ const toggle = () =>
       :aria-label="doneToday ? t('habits.undo', { name: habit.name }) : t('habits.markDone', { name: habit.name })"
       @click="toggle"
     >
-      {{ doneToday ? '↺' : '✓' }}
+      <AppIcon :name="doneToday ? 'undo' : 'check'" />
     </button>
     <button
       type="button"
-      class="btn btn-danger"
+      class="btn btn-quiet text-danger"
       :aria-label="t('habits.deleteLabel', { name: habit.name })"
       @click="$emit('remove')"
     >
-      {{ t('common.delete') }}
+      <AppIcon name="trash" />
     </button>
   </li>
 </template>

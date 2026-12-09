@@ -3,6 +3,7 @@ import { shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { completeTask, createTask, type Task } from '@focus/core';
+import AppIcon from '../components/AppIcon.vue';
 import PageHeading from '../components/PageHeading.vue';
 import { useUserCollection } from '../composables/useUserCollection';
 import { useFocusStore } from '../stores/focus';
@@ -30,13 +31,13 @@ async function focusOn(id: string) {
 <template>
   <PageHeading>{{ t('tasks.title') }}</PageHeading>
 
-  <form class="mb-6 flex flex-wrap items-end gap-3" @submit.prevent="add">
-    <div class="min-w-48 flex-1">
-      <label for="task-title" class="mb-1 block font-semibold">{{ t('tasks.titleLabel') }}</label>
+  <form class="panel mb-6 flex flex-wrap items-end gap-3" @submit.prevent="add">
+    <div class="min-w-0 flex-1 basis-48">
+      <label for="task-title" class="field-label">{{ t('tasks.titleLabel') }}</label>
       <input id="task-title" v-model="title" type="text" maxlength="200" required class="field" />
     </div>
     <div>
-      <label for="task-estimate" class="mb-1 block font-semibold">{{ t('tasks.estimate') }}</label>
+      <label for="task-estimate" class="field-label">{{ t('tasks.estimate') }}</label>
       <input
         id="task-estimate"
         v-model.number="estimate"
@@ -49,23 +50,19 @@ async function focusOn(id: string) {
     <button type="submit" class="btn btn-primary">{{ t('tasks.addButton') }}</button>
   </form>
 
-  <p v-if="!loading && tasks.length === 0">{{ t('tasks.empty') }}</p>
+  <p v-if="!loading && tasks.length === 0" class="text-on-surface-muted">{{ t('tasks.empty') }}</p>
 
-  <ul v-else class="flex flex-col gap-3">
-    <li
-      v-for="task in tasks"
-      :key="task.id"
-      class="flex flex-wrap items-center gap-3 rounded-lg border-2 border-border bg-surface-raised p-3"
-    >
+  <ul v-else>
+    <li v-for="task in tasks" :key="task.id" class="row">
       <input
         type="checkbox"
-        class="size-6"
+        class="size-6 accent-(--accent)"
         :checked="task.status === 'done'"
         :disabled="task.status === 'done'"
         :aria-label="t('tasks.doneLabel', { title: task.title })"
         @change="save(task.id, completeTask(task, Date.now()))"
       />
-      <div class="min-w-40 flex-1">
+      <div class="min-w-0 flex-1 basis-40">
         <p class="font-semibold" :class="{ 'line-through': task.status === 'done' }">
           {{ task.title }}
           <span v-if="task.status === 'done'" class="text-success">
@@ -86,11 +83,11 @@ async function focusOn(id: string) {
       </button>
       <button
         type="button"
-        class="btn btn-danger"
+        class="btn btn-quiet text-danger"
         :aria-label="t('tasks.deleteLabel', { title: task.title })"
         @click="remove(task.id)"
       >
-        {{ t('common.delete') }}
+        <AppIcon name="trash" />
       </button>
     </li>
   </ul>

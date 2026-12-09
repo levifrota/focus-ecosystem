@@ -36,18 +36,14 @@ const toggle = () => (blocker.enabled.value ? blocker.disable() : blocker.enable
 
   <div v-else class="flex flex-col gap-6">
     <p>{{ t('android.intro') }}</p>
-    <p class="rounded-lg border-2 border-border bg-surface-raised p-3">{{ t('android.disclosure') }}</p>
+    <p class="panel">{{ t('android.disclosure') }}</p>
     <p v-if="blocker.ready.value && !blocker.nativeSignedIn.value" role="alert" class="font-semibold text-warning">
       <span aria-hidden="true">⚠ </span>{{ t('android.nativeSignedOut') }}
     </p>
 
-    <ul class="flex flex-col gap-3">
-      <li
-        v-for="row in rows"
-        :key="row.kind"
-        class="flex flex-wrap items-center gap-3 rounded-lg border-2 border-border bg-surface-raised p-3"
-      >
-        <div class="min-w-48 flex-1">
+    <ul>
+      <li v-for="row in rows" :key="row.kind" class="row">
+        <div class="min-w-0 flex-1 basis-48">
           <p class="font-semibold">{{ t(`android.permission.${row.kind}.name`) }}</p>
           <p class="text-sm text-on-surface-muted">{{ t(`android.permission.${row.kind}.why`) }}</p>
           <p class="font-semibold" :class="row.granted ? 'text-success' : 'text-warning'">

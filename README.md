@@ -42,6 +42,18 @@ pnpm --filter @focus/extension e2e   # loads the built extension in Chromium and
 
 If an e2e run fails with `fetch failed`, a previous run left emulator processes behind: stop them (`pkill -f "firebase-tools|cloud-firestore-emulator"`) and retry.
 
+## Set up the Firebase project
+
+Required once per Firebase project; without it the apps sign in but every session update is rejected.
+
+1. In the Firebase console open **Build > Firestore Database > Create database** (production mode). Without a database, writes fail with `PERMISSION_DENIED: Permission denied on the service`.
+2. Enable **Authentication > Sign-in method** for Email/Password and Google.
+3. Log in and deploy the security rules and indexes (the project id is in `infra/firebase/.firebaserc`):
+
+```bash
+cd infra/firebase && pnpm exec firebase login && pnpm deploy
+```
+
 ## Deploy the web app to Cloudflare Pages
 
 1. Push the repository to GitHub and open **Workers & Pages → Create → Pages → Connect to Git** in the Cloudflare dashboard.
@@ -49,7 +61,7 @@ If an e2e run fails with `fetch failed`, a previous run left emulator processes 
 3. Build output directory: `apps/web/dist`. Set `NODE_VERSION` to `24` and the root directory to the repository root.
 4. Add the `VITE_FIREBASE_*` variables from `apps/web/.env.example` (these are public client settings, not secrets).
 5. In the Firebase console add the `*.pages.dev` domain under **Authentication → Settings → Authorized domains**.
-6. Deploy the rules with `firebase deploy --only firestore:rules --config infra/firebase/firebase.json`.
+6. Deploy the rules as described in **Set up the Firebase project**.
 
 `apps/web/public/_redirects` makes deep links fall back to `index.html`.
 
@@ -58,7 +70,7 @@ If an e2e run fails with `fetch failed`, a previous run left emulator processes 
 `apps/web` is wrapped with Capacitor; the Kotlin plugin in `packages/capacitor-focus-blocker` detects the foreground app (accessibility service, usage-access fallback), shows the strict or mindful block screen, and follows the shared session with the native Firestore SDK from a foreground service.
 
 1. Install the Android SDK (Android Studio or the command-line tools) and JDK 21, and export `ANDROID_HOME` (or create `apps/web/android/local.properties` with `sdk.dir=...`).
-2. Create an Android app with id `app.focus.mobile` in the Firebase console and save its `google-services.json` at `apps/web/android/app/google-services.json` (git-ignored). Enable Email/Password and Google sign-in.
+2. Create an Android app with id `app.focus.mobile` in the Firebase console and save its `google-services.json` at `apps/web/android/app/google-services.json` (git-ignored). Enable Email/Password and Google sign-in. Google sign-in only works for builds whose signing certificate is registered: add the SHA-1 of the debug keystore (`keytool -list -v -keystore ~/.android/debug.keystore -storepass android`) and of the release keystore under **Project settings > Your apps > SHA certificate fingerprints**, then download `google-services.json` again.
 3. Put the Firebase web settings and the optional release keystore details in `.env` (see `.env.example`).
 4. `pnpm --filter @focus/web android:debug` builds `apps/web/android/app/build/outputs/apk/debug/app-debug.apk`; `android:release` builds the signed release APK. Install it with `adb install` or by opening the file on the phone.
 5. In the app open **Android > App blocking** and grant each access. On Android 13 or newer, sideloaded apps also need **App info > Allow restricted settings** before the accessibility service can be enabled.

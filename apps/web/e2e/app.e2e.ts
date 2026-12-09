@@ -5,11 +5,46 @@ async function signUp(page: Page) {
   await page.goto('/');
   await expect(page).toHaveURL(/sign-in/);
   const email = `user${Date.now()}${Math.floor(Math.random() * 1e6)}@test.dev`;
+  await page.getByRole('link', { name: 'Create account' }).click();
+  await expect(page).toHaveURL(/sign-up/);
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('secret12');
+  await page.getByLabel('Password', { exact: true }).fill('secret12');
+  await page.getByLabel('Confirm password').fill('secret12');
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Focus timer' })).toBeVisible();
 }
+
+test.describe('authentication screens', () => {
+  test('rejects mismatching passwords on sign-up', async ({ page }) => {
+    await page.goto('/sign-up');
+    await page.getByLabel('Email').fill('mismatch@test.dev');
+    await page.getByLabel('Password', { exact: true }).fill('secret12');
+    await page.getByLabel('Confirm password').fill('secret13');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page.getByText('The passwords do not match.')).toBeVisible();
+  });
+
+  test('offers a password reset without revealing whether the account exists', async ({ page }) => {
+    await page.goto('/sign-in');
+    await page.getByRole('link', { name: 'Forgot your password?' }).click();
+    await expect(page.getByRole('heading', { name: 'Reset your password' })).toBeVisible();
+    await page.getByLabel('Email').fill('nobody@test.dev');
+    await page.getByRole('button', { name: 'Send reset link' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'reset link is on its way' })).toBeVisible();
+  });
+
+  test('has no WCAG violations on the signed-out screens in any theme', async ({ page }) => {
+    for (const route of ['/sign-in', '/sign-up', '/forgot-password']) {
+      await page.goto(route);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      for (const theme of ['light', 'dark', 'high-contrast']) {
+        await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+        const { violations } = await a11y(page);
+        expect(violations.map((v) => `${route}/${theme}: ${v.id} ${v.nodes[0]?.target}`)).toEqual([]);
+      }
+    }
+  });
+});
 
 const a11y = (page: Page) =>
   new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

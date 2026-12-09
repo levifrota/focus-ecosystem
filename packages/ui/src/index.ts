@@ -7,4 +7,5 @@ export { default as LiveAnnouncer } from './LiveAnnouncer.vue';
 export { default as ChoiceGroup } from './ChoiceGroup.vue';
 export type { ChoiceOption } from './ChoiceGroup.vue';
 export { default as TimerDisplay } from './TimerDisplay.vue';
+export { default as FocusDial } from './FocusDial.vue';
 export { default as PreferencesPanel } from './PreferencesPanel.vue';

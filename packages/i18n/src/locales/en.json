@@ -27,8 +27,25 @@
     "email": "Email",
     "password": "Password",
     "google": "Continue with Google",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "createTitle": "Create your account",
+    "createSubmit": "Create account",
+    "confirmPassword": "Confirm password",
+    "passwordHint": "At least 6 characters",
+    "forgotLink": "Forgot your password?",
+    "forgotTitle": "Reset your password",
+    "forgotIntro": "Enter your email and we will send you a link to choose a new password.",
+    "forgotSubmit": "Send reset link",
+    "forgotSent": "If an account exists for this email, a reset link is on its way. Check your inbox and spam folder.",
+    "noAccount": "New here?",
+    "haveAccount": "Already have an account?",
+    "backToSignIn": "Back to sign in",
+    "or": "or",
     "error": "Could not sign in. Check your details and try again.",
     "errors": {
+      "mismatch": "The passwords do not match.",
+      "google": "Google sign-in failed. This build may not be registered with Firebase yet.",
       "invalid": "Wrong email or password.",
       "emailInUse": "This email already has an account. Try signing in instead.",
       "weakPassword": "Choose a password with at least 6 characters.",
@@ -60,7 +77,12 @@
       "paused": "Paused"
     },
     "cycle": "Cycle {current} of {total}",
-    "conflict": "Another device changed the session at the same time. Please try again.",
+    "errors": {
+      "conflict": "Another device changed the session at the same time. Please try again.",
+      "offline": "You are offline. Check your connection and try again.",
+      "denied": "The server refused the request. The Firestore database or its security rules are not set up for this project yet.",
+      "failed": "Could not update the session. Please try again."
+    },
     "blocklist": {
       "label": "Blocklist",
       "none": "None"
@@ -173,6 +195,8 @@
   },
   "android": {
     "title": "App blocking",
+    "setupBanner": "App blocking is not active on this phone yet.",
+    "setupAction": "Set up",
     "intro": "Android needs a few special accesses before Focus can block apps. Each one opens your phone's settings; come back here afterwards.",
     "notAvailable": "App blocking is only available in the Android app.",
     "disclosure": "Focus uses the accessibility service only to detect which app is open, so it can block the apps you chose during a focus session. It does not read screen content or collect any data.",
@@ -224,6 +248,8 @@
   },
   "settings": {
     "title": "Settings",
+    "account": "Account",
+    "signedInAs": "Signed in as {email}",
     "language": "Language",
     "theme": {
       "label": "Color theme",

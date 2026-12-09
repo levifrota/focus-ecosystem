@@ -44,43 +44,45 @@ function dayLabel(day: string): string {
 <template>
   <PageHeading>{{ t('insights.title') }}</PageHeading>
 
-  <p v-if="week.totalSessions === 0 && week.totalFocusMs === 0">{{ t('insights.empty') }}</p>
+  <p v-if="week.totalSessions === 0 && week.totalFocusMs === 0" class="text-on-surface-muted">{{ t('insights.empty') }}</p>
 
   <template v-else>
-    <dl class="mb-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
-      <div class="rounded-lg border-2 border-border bg-surface-raised p-3">
-        <dt class="text-sm text-on-surface-muted">{{ t('insights.total') }}</dt>
-        <dd class="text-2xl font-bold">{{ duration(week.totalFocusMs) }}</dd>
+    <dl class="mb-5">
+      <div>
+        <dt class="text-on-surface-muted">{{ t('insights.total') }}</dt>
+        <dd class="text-6xl leading-none font-bold tracking-tight">{{ duration(week.totalFocusMs) }}</dd>
       </div>
-      <div class="rounded-lg border-2 border-border bg-surface-raised p-3">
+    </dl>
+    <dl class="mb-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-6 gap-y-4 border-y border-on-surface/15 py-4">
+      <div>
         <dt class="text-sm text-on-surface-muted">{{ t('insights.sessions') }}</dt>
         <dd class="text-2xl font-bold">{{ week.totalSessions }}</dd>
       </div>
-      <div class="rounded-lg border-2 border-border bg-surface-raised p-3">
+      <div>
         <dt class="text-sm text-on-surface-muted">{{ t('insights.best') }}</dt>
         <dd class="text-2xl font-bold">{{ week.bestDay ? dayLabel(week.bestDay) : '\u2014' }}</dd>
       </div>
-      <div class="rounded-lg border-2 border-border bg-surface-raised p-3">
+      <div>
         <dt class="text-sm text-on-surface-muted">{{ t('insights.streak') }}</dt>
         <dd class="text-2xl font-bold">{{ t('insights.streakValue', week.streak) }}</dd>
       </div>
     </dl>
 
     <table class="w-full border-collapse text-left">
-      <caption class="mb-2 text-left font-semibold">{{ t('insights.caption') }}</caption>
+      <caption class="mb-3 text-left text-xl font-bold">{{ t('insights.caption') }}</caption>
       <thead>
-        <tr class="border-b-2 border-border">
+        <tr class="border-b-2 border-border text-on-surface-muted">
           <th scope="col" class="py-2 pr-3">{{ t('insights.day') }}</th>
           <th scope="col" class="py-2 pr-3">{{ t('insights.focus') }}</th>
           <th scope="col" class="w-1/2 py-2" aria-hidden="true" />
         </tr>
       </thead>
       <tbody>
-        <tr v-for="d in week.days" :key="d.day" class="border-b border-border">
+        <tr v-for="d in week.days" :key="d.day" class="border-b border-on-surface/15">
           <th scope="row" class="py-2 pr-3 font-normal">{{ dayLabel(d.day) }}</th>
           <td class="py-2 pr-3 tabular-nums">{{ duration(d.focusMs) }}</td>
           <td class="py-2" aria-hidden="true">
-            <div class="h-4 rounded bg-accent" :style="{ width: `${(d.focusMs / longest) * 100}%`, minWidth: d.focusMs ? '0.25rem' : '0' }" />
+            <div class="h-4 rounded-full bg-accent" :style="{ width: `${(d.focusMs / longest) * 100}%`, minWidth: d.focusMs ? '0.25rem' : '0' }" />
           </td>
         </tr>
       </tbody>
