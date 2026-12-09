@@ -99,6 +99,33 @@ describe('profile', () => {
 });
 
 describe('activeSession', () => {
+  const lock = (over: Record<string, unknown> = {}) => ({
+    scope: 'all',
+    salt: 'AAECAwQFBgcICQoLDA0ODw==',
+    hash: 'TllWe/+q+zA5/RXmBZgV3R7s4RNDSujPWinuRwWBm/A=',
+    iterations: 100000,
+    ...over,
+  });
+
+  it('accepts a session with a password lock', async () => {
+    await assertSucceeds(setDoc(activeRef(alice()), session({ lock: lock() })));
+  });
+
+  it('accepts a session with a null lock', async () => {
+    await assertSucceeds(setDoc(activeRef(alice()), session({ lock: null })));
+  });
+
+  it('still accepts a session written before locks existed', async () => {
+    await assertSucceeds(setDoc(activeRef(alice()), session()));
+  });
+
+  it('rejects malformed locks', async () => {
+    await assertFails(setDoc(activeRef(alice()), session({ lock: lock({ scope: 'everything' }) })));
+    await assertFails(setDoc(activeRef(alice()), session({ lock: lock({ password: 'plain' }) })));
+    await assertFails(setDoc(activeRef(alice()), session({ lock: lock({ iterations: 1 }) })));
+    await assertFails(setDoc(activeRef(alice()), session({ lock: lock({ hash: 'x'.repeat(300) }) })));
+  });
+
   it('lets the owner create and read the session', async () => {
     await assertSucceeds(setDoc(activeRef(alice()), session()));
     await assertSucceeds(getDoc(activeRef(alice())));

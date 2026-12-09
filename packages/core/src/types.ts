@@ -2,6 +2,16 @@ export type SessionStatus = 'idle' | 'running' | 'paused';
 export type SessionMode = 'pomodoro' | 'deepWork';
 export type Phase = 'focus' | 'shortBreak' | 'longBreak';
 export type BlockMode = 'strict' | 'mindful' | 'off';
+/** `list` blocks only the chosen blocklist; `all` blocks every app except the phone's allowed ones. */
+export type LockScope = 'list' | 'all';
+
+/** Password-protected strict blocking; only a salted hash of the password is ever stored. */
+export interface LockInfo {
+  scope: LockScope;
+  salt: string;
+  hash: string;
+  iterations: number;
+}
 
 export interface TimerConfig {
   focusMs: number;
@@ -36,6 +46,8 @@ export interface ActiveSession {
   blocklistId: string | null;
   blockMode: BlockMode;
   taskId: string | null;
+  /** Absent on sessions written before locking existed. */
+  lock?: LockInfo | null;
   originDeviceId: string;
   /** Incremented on every write; transactions reject stale versions. */
   version: number;
@@ -50,6 +62,7 @@ export interface StartInput {
   blocklistId: string | null;
   blockMode: BlockMode;
   taskId: string | null;
+  lock?: LockInfo | null;
 }
 
 /** History entry for a focus phase that finished or was aborted. */

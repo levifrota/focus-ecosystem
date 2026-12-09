@@ -14,6 +14,7 @@ import {
   syncErrorKind,
   type ActiveSession,
   type BlockMode,
+  type LockInfo,
   type SessionMode,
   type SyncErrorKind,
   type TimerConfig,
@@ -150,7 +151,7 @@ export const useFocusStore = defineStore('focus', () => {
     blocklistId,
     remainingMs: remaining,
     blocking,
-    start: (mode: SessionMode, taskId: string | null = null) =>
+    start: (mode: SessionMode, taskId: string | null = null, lock: LockInfo | null = null) =>
       run((at) => (cur) => ({
         next: startSession(
           cur,
@@ -160,8 +161,9 @@ export const useFocusStore = defineStore('focus', () => {
             deviceId,
             config: timerConfig.value,
             blocklistId: blocklistId.value,
-            blockMode: blockMode.value,
+            blockMode: lock ? 'strict' : blockMode.value,
             taskId,
+            lock,
           },
           at,
         ),

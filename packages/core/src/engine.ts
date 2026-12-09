@@ -62,6 +62,7 @@ export function startSession(prev: ActiveSession, input: StartInput, now: number
     blocklistId: input.blocklistId,
     blockMode: input.blockMode,
     taskId: input.taskId,
+    lock: input.lock ?? null,
     originDeviceId: input.deviceId,
     version: prev.version + 1,
     updatedAt: now,

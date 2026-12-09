@@ -9,3 +9,4 @@ export type { ChoiceOption } from './ChoiceGroup.vue';
 export { default as TimerDisplay } from './TimerDisplay.vue';
 export { default as FocusDial } from './FocusDial.vue';
 export { default as PreferencesPanel } from './PreferencesPanel.vue';
+export { default as LockPrompt } from './LockPrompt.vue';

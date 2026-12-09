@@ -48,11 +48,21 @@ service cloud.firestore {
         && isInt(c.deepWorkMs, 0, 43200000);
     }
 
+    function validLock(l) {
+      return l is map
+        && l.keys().hasOnly(['scope', 'salt', 'hash', 'iterations'])
+        && l.keys().hasAll(['scope', 'salt', 'hash', 'iterations'])
+        && l.scope in ['list', 'all']
+        && isText(l.salt, 64)
+        && isText(l.hash, 128)
+        && isInt(l.iterations, 1000, 1000000);
+    }
+
     function validSession(d) {
       return d.keys().hasOnly([
           'status', 'sessionId', 'mode', 'phase', 'cycleIndex', 'cyclesPlanned', 'startedAt',
           'phaseStartedAt', 'phaseEndsAt', 'plannedPhaseMs', 'remainingMsAtPause', 'config',
-          'blocklistId', 'blockMode', 'taskId', 'originDeviceId', 'version', 'updatedAt', 'serverUpdatedAt'
+          'blocklistId', 'blockMode', 'taskId', 'originDeviceId', 'version', 'updatedAt', 'serverUpdatedAt', 'lock'
         ])
         && d.keys().hasAll([
           'status', 'sessionId', 'mode', 'phase', 'cycleIndex', 'cyclesPlanned', 'startedAt',
@@ -75,6 +85,7 @@ service cloud.firestore {
         && isOptText(d.blocklistId, 128)
         && isOptText(d.taskId, 128)
         && isText(d.originDeviceId, 128)
+        && (!('lock' in d) || d.lock == null || validLock(d.lock))
         && isInt(d.version, 0, 1000000000)
         && d.updatedAt is number
         && d.serverUpdatedAt == request.time;

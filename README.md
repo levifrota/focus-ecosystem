@@ -75,6 +75,10 @@ cd infra/firebase && pnpm exec firebase login && pnpm run deploy:firestore
 4. `pnpm --filter @focus/web android:debug` builds `apps/web/android/app/build/outputs/apk/debug/app-debug.apk`; `android:release` builds the signed release APK. Install it with `adb install` or by opening the file on the phone.
 5. In the app open **Android > App blocking** and grant each access. On Android 13 or newer, sideloaded apps also need **App info > Allow restricted settings** before the accessibility service can be enabled.
 
+**Phone lock.** On the timer, *Lock with a password* starts a session that blocks either your blocklist apps or every app except calls, messages, the clock and the extras you pick under **Android > Allowed during a phone lock**. The password is typed at the start of each lock; only a salted PBKDF2 hash is stored in the session. Pausing or stopping from the web app or the extension needs it, and on the phone the lock screen offers *Unlock with password* (this opens the phone for that session only). Settings stays reachable, so the lock is friction rather than tamper-proof. Deploy the updated Firestore rules before using it (`cd infra/firebase && pnpm run deploy:firestore`).
+
+**Conscious pause apps.** Under **Android > Conscious pause apps** pick apps that always ask you to stop and breathe before opening, even without a focus session; choosing *Continue* lets you in for five minutes.
+
 The pure blocking rules are unit tested without the Android SDK: `pnpm --filter @focus/capacitor-focus-blocker test`.
 
 ## Conventions

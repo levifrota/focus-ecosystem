@@ -130,6 +130,36 @@ test.describe('blocking setup', () => {
   });
 });
 
+test.describe('password lock', () => {
+  test('asks for the password before pausing or stopping and accepts only the right one', async ({ page }) => {
+    await signUpWithBlocklist(page);
+    await page.getByLabel('Lock with a password').check();
+    await page.getByLabel('Lock password', { exact: true }).fill('tiger');
+    await page.getByLabel('Repeat the password').fill('tiger');
+    await page.getByRole('button', { name: 'Start focus' }).click();
+    await expect(page.getByText('Locked: pausing or stopping needs your password.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await page.getByLabel('Enter the lock password').fill('lion');
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.getByText('Wrong password.')).toBeVisible();
+
+    await page.getByLabel('Enter the lock password').fill('tiger');
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.getByRole('button', { name: 'Start focus' })).toBeVisible();
+  });
+
+  test('refuses mismatching or short passwords when starting', async ({ page }) => {
+    await signUpWithBlocklist(page);
+    await page.getByLabel('Lock with a password').check();
+    await page.getByLabel('Lock password', { exact: true }).fill('tiger');
+    await page.getByLabel('Repeat the password').fill('tigre');
+    await page.getByRole('button', { name: 'Start focus' }).click();
+    await expect(page.getByText('The passwords do not match.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(0);
+  });
+});
+
 test.describe('habits', () => {
   test('lets me check a habit in from the timer and tracks focus progress toward an automatic one', async ({ page }) => {
     await signUp(page);

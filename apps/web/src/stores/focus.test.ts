@@ -64,6 +64,21 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+describe('lock', () => {
+  it('stores the lock on the session so every client can ask for the password', async () => {
+    const store = useFocusStore();
+    const lock = { scope: 'all' as const, salt: 'c2FsdA==', hash: 'aGFzaA==', iterations: 100000 };
+    await store.start('pomodoro', null, lock);
+    expect(store.session.lock).toEqual(lock);
+  });
+
+  it('starts without a lock by default', async () => {
+    const store = useFocusStore();
+    await store.start('pomodoro');
+    expect(store.session.lock).toBeNull();
+  });
+});
+
 describe('focus store', () => {
   it('starts a session and reflects it, including whether blocking is active', async () => {
     const store = useFocusStore();

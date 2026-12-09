@@ -49,11 +49,21 @@ export interface EnforcementStatus {
   signedIn: boolean;
 }
 
+export interface PackageList {
+  packages: string[];
+}
+
 export interface FocusBlockerPlugin {
   getPermissionStatus(): Promise<PermissionStatus>;
   /** Opens the matching system settings screen; the user grants the access there. */
   requestPermission(options: { kind: PermissionKind }): Promise<void>;
   listInstalledApps(): Promise<{ apps: InstalledApp[] }>;
+  /** Apps that always get a mindful pause, even outside a focus session. */
+  getMindfulApps(): Promise<PackageList>;
+  setMindfulApps(options: PackageList): Promise<void>;
+  /** Extra apps left usable during a full-phone lock, on top of calls, messages and the clock. */
+  getLockAllowedApps(): Promise<PackageList>;
+  setLockAllowedApps(options: PackageList): Promise<void>;
   setUiConfig(config: UiConfig): Promise<void>;
   /** Starts the foreground service that follows the shared session and blocks apps. */
   startEnforcement(): Promise<void>;

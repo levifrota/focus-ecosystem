@@ -105,7 +105,29 @@
       "mindful": "Pausa consciente",
       "off": "Desligado"
     },
-    "devices": "Ativo em {count} dispositivo | Ativo em {count} dispositivos"
+    "devices": "Ativo em {count} dispositivo | Ativo em {count} dispositivos",
+    "lock": {
+      "toggle": "Travar com senha",
+      "help": "Pausar ou parar exige esta senha, e o celular fica bloqueado até o timer acabar ou você digitá-la.",
+      "scope": {
+        "label": "O que bloquear",
+        "list": "Só minha lista de bloqueio",
+        "all": "Tudo, menos o essencial"
+      },
+      "scopeHint": "Ligações, mensagens e o relógio continuam sempre disponíveis.",
+      "password": "Senha da trava",
+      "passwordHint": "Escolha uma que você lembre: ela é necessária para pausar ou parar.",
+      "confirm": "Repita a senha",
+      "mismatch": "As senhas não coincidem.",
+      "tooShort": "Use pelo menos 4 caracteres.",
+      "active": "Travado: pausar ou parar exige sua senha.",
+      "prompt": {
+        "title": "Digite a senha da trava",
+        "submit": "Confirmar",
+        "cancel": "Cancelar",
+        "wrong": "Senha incorreta."
+      }
+    }
   },
   "announce": {
     "started": "Sessão de foco iniciada por {minutes} minutos.",
@@ -202,11 +224,20 @@
       "wait": "Você poderá continuar em {seconds} segundos",
       "ready": "Agora você pode continuar.",
       "continue": "Continuar para {app}",
-      "back": "Voltar"
+      "back": "Voltar",
+      "title": "Pausa antes de abrir {app}"
     },
     "notification": {
       "title": "O Focus está protegendo seus apps",
       "text": "O bloqueio está ativo neste dispositivo."
+    },
+    "lock": {
+      "title": "Celular travado",
+      "body": "Travado por mais {time}.",
+      "unlock": "Destravar com senha",
+      "password": "Senha",
+      "submit": "Destravar",
+      "wrong": "Senha incorreta."
     }
   },
   "android": {
@@ -254,6 +285,14 @@
       "search": "Buscar apps",
       "selected": "{count} app selecionado | {count} apps selecionados",
       "done": "Concluir"
+    },
+    "mindful": {
+      "title": "Apps com pausa consciente",
+      "intro": "Estes apps pedem que você pare e respire toda vez que abri-los, mesmo fora das sessões de foco."
+    },
+    "lockApps": {
+      "title": "Liberados durante a trava do celular",
+      "intro": "Ligações, mensagens e o relógio ficam sempre disponíveis. Adicione outros apps de que você ainda precisa com o celular travado."
     }
   },
   "extension": {

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PermissionKind } from '@focus/capacitor-focus-blocker';
+import { FocusBlocker, type PermissionKind } from '@focus/capacitor-focus-blocker';
+import AppPicker from '../components/AppPicker.vue';
 import PageHeading from '../components/PageHeading.vue';
 import { isNative } from '../native/platform';
 import { useAndroidBlocker } from '../native/useAndroidBlocker';
@@ -10,8 +11,23 @@ const { t } = useI18n();
 const native = isNative();
 const blocker = useAndroidBlocker();
 
-onMounted(() => {
-  if (native) void blocker.refresh();
+const mindfulApps = shallowRef<string[]>([]);
+const lockApps = shallowRef<string[]>([]);
+const appListsLoaded = shallowRef(false);
+
+onMounted(async () => {
+  if (!native) return;
+  void blocker.refresh();
+  mindfulApps.value = (await FocusBlocker.getMindfulApps()).packages;
+  lockApps.value = (await FocusBlocker.getLockAllowedApps()).packages;
+  appListsLoaded.value = true;
+});
+
+watch(mindfulApps, (packages) => {
+  if (appListsLoaded.value) void FocusBlocker.setMindfulApps({ packages: [...packages] });
+});
+watch(lockApps, (packages) => {
+  if (appListsLoaded.value) void FocusBlocker.setLockAllowedApps({ packages: [...packages] });
 });
 
 interface Row {
@@ -62,6 +78,18 @@ const toggle = () => (blocker.enabled.value ? blocker.disable() : blocker.enable
         </button>
       </li>
     </ul>
+
+    <section class="flex flex-col gap-3" aria-labelledby="mindful-apps">
+      <h2 id="mindful-apps" class="text-xl font-bold">{{ t('android.mindful.title') }}</h2>
+      <p class="text-on-surface-muted">{{ t('android.mindful.intro') }}</p>
+      <AppPicker v-model="mindfulApps" :legend="t('android.mindful.title')" />
+    </section>
+
+    <section class="flex flex-col gap-3" aria-labelledby="lock-apps">
+      <h2 id="lock-apps" class="text-xl font-bold">{{ t('android.lockApps.title') }}</h2>
+      <p class="text-on-surface-muted">{{ t('android.lockApps.intro') }}</p>
+      <AppPicker v-model="lockApps" :legend="t('android.lockApps.title')" />
+    </section>
 
     <div>
       <p class="mb-2 text-sm text-on-surface-muted">{{ t('android.restrictedHint') }}</p>

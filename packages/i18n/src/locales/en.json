@@ -105,7 +105,29 @@
       "mindful": "Mindful pause",
       "off": "Off"
     },
-    "devices": "Active on {count} device | Active on {count} devices"
+    "devices": "Active on {count} device | Active on {count} devices",
+    "lock": {
+      "toggle": "Lock with a password",
+      "help": "Pausing or stopping needs this password, and the phone stays blocked until the timer ends or you enter it.",
+      "scope": {
+        "label": "What to block",
+        "list": "Only my blocklist",
+        "all": "Everything except essentials"
+      },
+      "scopeHint": "Phone calls, messages and the clock always stay available.",
+      "password": "Lock password",
+      "passwordHint": "Pick one you will remember: you need it to pause or stop.",
+      "confirm": "Repeat the password",
+      "mismatch": "The passwords do not match.",
+      "tooShort": "Use at least 4 characters.",
+      "active": "Locked: pausing or stopping needs your password.",
+      "prompt": {
+        "title": "Enter the lock password",
+        "submit": "Confirm",
+        "cancel": "Cancel",
+        "wrong": "Wrong password."
+      }
+    }
   },
   "announce": {
     "started": "Focus session started for {minutes} minutes.",
@@ -202,11 +224,20 @@
       "wait": "You can continue in {seconds} seconds",
       "ready": "You can continue now.",
       "continue": "Continue to {app}",
-      "back": "Go back"
+      "back": "Go back",
+      "title": "Pause before opening {app}"
     },
     "notification": {
       "title": "Focus is guarding your apps",
       "text": "Blocking is active on this device."
+    },
+    "lock": {
+      "title": "Phone locked",
+      "body": "Locked for another {time}.",
+      "unlock": "Unlock with password",
+      "password": "Password",
+      "submit": "Unlock",
+      "wrong": "Wrong password."
     }
   },
   "android": {
@@ -254,6 +285,14 @@
       "search": "Search apps",
       "selected": "{count} app selected | {count} apps selected",
       "done": "Done"
+    },
+    "mindful": {
+      "title": "Conscious pause apps",
+      "intro": "These apps ask you to stop and breathe every time you open them, even outside focus sessions."
+    },
+    "lockApps": {
+      "title": "Allowed during a phone lock",
+      "intro": "Calls, messages and the clock always stay available. Add other apps you still need while the phone is locked."
     }
   },
   "extension": {

@@ -2,10 +2,11 @@
 import { shallowRef, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-const { label, autocomplete, hint = '' } = defineProps<{
+const { label, autocomplete, hint = '', minlength = 6 } = defineProps<{
   label: string;
   autocomplete: 'current-password' | 'new-password';
   hint?: string;
+  minlength?: number;
 }>();
 
 const model = defineModel<string>({ required: true });
@@ -24,7 +25,7 @@ const visible = shallowRef(false);
         :type="visible ? 'text' : 'password'"
         :autocomplete="autocomplete"
         :aria-describedby="hint ? `${id}-hint` : undefined"
-        minlength="6"
+        :minlength="minlength"
         required
         class="field pr-24"
       />

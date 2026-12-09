@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import android.view.inputmethod.InputMethodManager
+import app.focus.policy.BlockMode
+import app.focus.policy.BlockScope
 import app.focus.policy.Decision
 import app.focus.policy.PolicyEngine
 
@@ -15,13 +17,16 @@ object Enforcer {
     fun onForegroundApp(context: Context, packageName: String, nowMs: Long = System.currentTimeMillis()) {
         val app = context.applicationContext
         val store = PolicyStore(app)
-        val decision = engine(app).decide(packageName, store.load(), nowMs, store.allowances())
+        val policy = store.load()
+        val allowed = if (policy?.scope == BlockScope.ALL) LockAllowlist.resolve(app, store.lockAllowedApps, nowMs) else emptySet()
+        val decision = engine(app).decide(packageName, policy, nowMs, store.allowances(), store.mindfulApps, allowed)
 
         if (decision != Decision.Allow) Log.i("FocusBlocker", "$packageName -> $decision")
+        val locked = policy?.lock != null && nowMs < policy.endsAtMs
         when (decision) {
             Decision.Allow -> Unit
-            Decision.Block -> show(app, packageName, mindful = false, delaySec = 0, nowMs = nowMs)
-            is Decision.Mindful -> show(app, packageName, mindful = true, delaySec = decision.delaySec, nowMs = nowMs)
+            Decision.Block -> show(app, packageName, mindful = false, delaySec = 0, locked = locked, nowMs = nowMs)
+            is Decision.Mindful -> show(app, packageName, mindful = true, delaySec = decision.delaySec, locked = false, nowMs = nowMs)
         }
     }
 
@@ -29,8 +34,13 @@ object Enforcer {
     fun grant(context: Context, packageName: String, nowMs: Long = System.currentTimeMillis()) {
         val app = context.applicationContext
         val store = PolicyStore(app)
-        val policy = store.load() ?: return
-        store.saveAllowances(engine(app).grant(packageName, policy, nowMs, store.allowances()))
+        val policy = store.load()
+        val engine = engine(app)
+        val listedMindful = policy != null && policy.mode == BlockMode.MINDFUL && packageName in policy.packages
+        store.saveAllowances(
+            if (listedMindful) engine.grant(packageName, policy!!, nowMs, store.allowances())
+            else engine.grantStanding(packageName, store.mindfulApps, nowMs, store.allowances()),
+        )
     }
 
     private fun engine(context: Context) = PolicyEngine(ignoredPackages(context))
@@ -48,7 +58,7 @@ object Enforcer {
         return ignored
     }
 
-    private fun show(context: Context, packageName: String, mindful: Boolean, delaySec: Int, nowMs: Long) {
+    private fun show(context: Context, packageName: String, mindful: Boolean, delaySec: Int, locked: Boolean, nowMs: Long) {
         // Foreground events can fire several times while a window opens.
         if (packageName == lastShownPackage && nowMs - lastShownAtMs < DEBOUNCE_MS) return
         lastShownPackage = packageName
@@ -58,6 +68,7 @@ object Enforcer {
             .putExtra(BlockActivity.EXTRA_PACKAGE, packageName)
             .putExtra(BlockActivity.EXTRA_MINDFUL, mindful)
             .putExtra(BlockActivity.EXTRA_DELAY_SEC, delaySec)
+            .putExtra(BlockActivity.EXTRA_LOCKED, locked)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         context.startActivity(intent)
     }

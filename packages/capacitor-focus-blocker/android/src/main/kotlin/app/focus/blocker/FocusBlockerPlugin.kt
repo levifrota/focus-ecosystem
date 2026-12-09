@@ -68,6 +68,33 @@ class FocusBlockerPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun getMindfulApps(call: PluginCall) {
+        call.resolve(JSObject().put("packages", JSArray(PolicyStore(context).mindfulApps.toList())))
+    }
+
+    @PluginMethod
+    fun setMindfulApps(call: PluginCall) {
+        PolicyStore(context).mindfulApps = packagesOf(call)
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun getLockAllowedApps(call: PluginCall) {
+        call.resolve(JSObject().put("packages", JSArray(PolicyStore(context).lockAllowedApps.toList())))
+    }
+
+    @PluginMethod
+    fun setLockAllowedApps(call: PluginCall) {
+        PolicyStore(context).lockAllowedApps = packagesOf(call)
+        call.resolve()
+    }
+
+    private fun packagesOf(call: PluginCall): Set<String> {
+        val array = call.getArray("packages") ?: JSArray()
+        return (0 until array.length()).mapNotNull { array.optString(it).ifEmpty { null } }.toSet()
+    }
+
+    @PluginMethod
     fun setUiConfig(call: PluginCall) {
         UiConfigStore(context).save(JSONObject(call.data.toString()))
         call.resolve()

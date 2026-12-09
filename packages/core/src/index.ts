@@ -8,3 +8,4 @@ export * from './blocklist';
 export * from './stats';
 export * from './devices';
 export * from './syncError';
+export * from './lock';

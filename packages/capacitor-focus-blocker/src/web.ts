@@ -3,6 +3,7 @@ import type {
   EnforcementStatus,
   FocusBlockerPlugin,
   InstalledApp,
+  PackageList,
   PermissionStatus,
 } from './definitions';
 
@@ -21,6 +22,14 @@ export class FocusBlockerWeb extends WebPlugin implements FocusBlockerPlugin {
   async listInstalledApps(): Promise<{ apps: InstalledApp[] }> {
     return { apps: [] };
   }
+  async getMindfulApps(): Promise<PackageList> {
+    return { packages: [] };
+  }
+  async setMindfulApps(): Promise<void> {}
+  async getLockAllowedApps(): Promise<PackageList> {
+    return { packages: [] };
+  }
+  async setLockAllowedApps(): Promise<void> {}
   async setUiConfig(): Promise<void> {}
   async startEnforcement(): Promise<void> {}
   async stopEnforcement(): Promise<void> {}

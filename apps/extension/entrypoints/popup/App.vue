@@ -2,8 +2,8 @@
 import { browser } from 'wxt/browser';
 import { computed, onScopeDispose, shallowRef, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { createIdleSession, remainingMs, shouldBlock, type BlockMode, type SessionMode } from '@focus/core';
-import { ChoiceGroup, LiveAnnouncer, TimerDisplay, useAnnouncer, usePreferencesStore, useTimerAnnouncements } from '@focus/ui';
+import { createIdleSession, isLockActive, remainingMs, shouldBlock, type BlockMode, type SessionMode } from '@focus/core';
+import { ChoiceGroup, LiveAnnouncer, LockPrompt, TimerDisplay, useAnnouncer, usePreferencesStore, useTimerAnnouncements } from '@focus/ui';
 import { useProfilePreferences } from '../../lib/bootstrap';
 import { send, useExtensionState } from '../../lib/useExtensionState';
 import type { FailureReason } from '../../lib/messages';
@@ -62,6 +62,20 @@ async function act(request: Parameters<typeof send>[0]) {
   failure.value = result.ok ? null : result.reason;
 }
 
+const locked = computed(() => isLockActive(session.value));
+const pending = shallowRef<'pause' | 'stop' | null>(null);
+
+function request(action: 'pause' | 'stop') {
+  if (locked.value) pending.value = action;
+  else void act({ type: action });
+}
+
+function confirmPending() {
+  const action = pending.value;
+  pending.value = null;
+  if (action) void act({ type: action });
+}
+
 const start = () => act({ type: 'start', mode: mode.value, blockMode: blockMode.value, blocklistId: blocklistId.value });
 const openOptions = () => browser.runtime.openOptionsPage();
 </script>
@@ -98,14 +112,18 @@ const openOptions = () => browser.runtime.openOptionsPage();
         <button type="submit" class="btn btn-primary" :disabled="!canStart">{{ t('timer.start') }}</button>
       </form>
 
-      <div v-else class="flex flex-wrap justify-center gap-3">
-        <button v-if="session.status === 'running'" type="button" class="btn" @click="act({ type: 'pause' })">
+      <p v-else-if="locked && !pending" class="text-center font-semibold">
+        <span aria-hidden="true">&#128274; </span>{{ t('timer.lock.active') }}
+      </p>
+      <LockPrompt v-if="!isIdle && pending && session.lock" :lock="session.lock" @confirm="confirmPending" @cancel="pending = null" />
+      <div v-else-if="!isIdle" class="flex flex-wrap justify-center gap-3">
+        <button v-if="session.status === 'running'" type="button" class="btn" @click="request('pause')">
           {{ t('timer.pause') }}
         </button>
         <button v-else type="button" class="btn btn-primary" @click="act({ type: 'resume' })">
           {{ t('timer.resume') }}
         </button>
-        <button type="button" class="btn btn-danger" @click="act({ type: 'stop' })">{{ t('timer.stop') }}</button>
+        <button type="button" class="btn btn-danger" @click="request('stop')">{{ t('timer.stop') }}</button>
       </div>
 
       <footer class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-border pt-3 text-sm">

@@ -10,18 +10,23 @@ import android.os.Build
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.provider.Settings
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.focus.policy.LockPassword
+import app.focus.policy.LockSpec
 
 /** Full-screen stop sign shown over a blocked app: strict (home only) or mindful (breathe, then choose). */
 class BlockActivity : Activity() {
     private var countdown: CountDownTimer? = null
+    private var lockCountdown: CountDownTimer? = null
     private lateinit var blockedPackage: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,6 +34,8 @@ class BlockActivity : Activity() {
         blockedPackage = intent.getStringExtra(EXTRA_PACKAGE) ?: return finish()
         val mindful = intent.getBooleanExtra(EXTRA_MINDFUL, false)
         val delaySec = intent.getIntExtra(EXTRA_DELAY_SEC, 10)
+        val policy = if (intent.getBooleanExtra(EXTRA_LOCKED, false)) PolicyStore(this).load() else null
+        val locked = policy?.lock != null
 
         val ui = UiConfigStore(this).load()
         val appName = labelOf(blockedPackage)
@@ -41,11 +48,23 @@ class BlockActivity : Activity() {
             setPadding(dp(24), dp(48), dp(24), dp(24))
         }
 
-        val title = text(ui, ui.text("block.title"), 28f, bold = true).also {
+        val titleText = when {
+            locked -> ui.text("lock.title")
+            mindful -> ui.text("mindful.title", "app" to appName)
+            else -> ui.text("block.title")
+        }
+        val title = text(ui, titleText, 28f, bold = true).also {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) it.isAccessibilityHeading = true
         }
         column.addView(title)
-        column.addView(text(ui, ui.text("block.body", "app" to appName), 18f, margin = 16))
+        var lockStatus: TextView? = null
+        when {
+            locked -> {
+                lockStatus = text(ui, ui.text("lock.body", "time" to formatRemaining(policy!!.endsAtMs - System.currentTimeMillis())), 18f, margin = 16)
+                column.addView(lockStatus)
+            }
+            !mindful -> column.addView(text(ui, ui.text("block.body", "app" to appName), 18f, margin = 16))
+        }
 
         var continueButton: Button? = null
         var status: TextView? = null
@@ -65,6 +84,7 @@ class BlockActivity : Activity() {
 
         val backLabel = if (mindful) ui.text("mindful.back") else ui.text("block.home")
         column.addView(button(ui, backLabel, primary = true).also { it.setOnClickListener { goHome() } })
+        if (locked) addUnlockForm(column, ui, policy!!.lock!!, policy.sessionId)
 
         setContentView(ScrollView(this).apply {
             setBackgroundColor(ui.surface)
@@ -87,10 +107,27 @@ class BlockActivity : Activity() {
             }.start()
         }
 
+        if (locked) {
+            lockCountdown = object : CountDownTimer(policy!!.endsAtMs - System.currentTimeMillis(), 1000L) {
+                override fun onTick(remainingMs: Long) {
+                    lockStatus?.text = ui.text("lock.body", "time" to formatRemaining(remainingMs))
+                }
+
+                override fun onFinish() = finish()
+            }.start()
+        }
+
         registerBackHandler()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        recreate()
+    }
+
     override fun onDestroy() {
+        lockCountdown?.cancel()
         countdown?.cancel()
         super.onDestroy()
     }
@@ -116,6 +153,77 @@ class BlockActivity : Activity() {
         Enforcer.grant(this, blockedPackage)
         packageManager.getLaunchIntentForPackage(blockedPackage)?.let { startActivity(it) }
         finish()
+    }
+
+    private fun formatRemaining(ms: Long): String {
+        val totalSec = (ms.coerceAtLeast(0) + 999) / 1000
+        val hours = totalSec / 3600
+        val minutes = totalSec % 3600 / 60
+        val seconds = totalSec % 60
+        return if (hours > 0) "%d:%02d:%02d".format(hours, minutes, seconds) else "%d:%02d".format(minutes, seconds)
+    }
+
+    /** Password escape hatch: verifies the hash on a worker thread because PBKDF2 is deliberately slow. */
+    private fun addUnlockForm(column: LinearLayout, ui: UiConfig, lock: LockSpec, sessionId: String?) {
+        if (sessionId == null) return
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            hint = ui.text("lock.password")
+            contentDescription = ui.text("lock.password")
+            textSize = 18f * ui.fontScale
+            setTextColor(ui.onSurface)
+            setHintTextColor(ui.onSurfaceMuted)
+            minimumHeight = dp(56)
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(ui.surface)
+                setStroke(dp(2), ui.border)
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(16) }
+        }
+        val error = text(ui, "", 16f, margin = 8).also {
+            it.setTextColor(Color.parseColor("#b3261e"))
+            it.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE
+        }
+        val submit = button(ui, ui.text("lock.submit"), primary = false)
+        submit.setOnClickListener {
+            val typed = input.text.toString()
+            submit.isEnabled = false
+            Thread {
+                val ok = LockPassword.verify(lock, typed)
+                runOnUiThread {
+                    if (ok) {
+                        PolicyStore(this).unlockedSessionId = sessionId
+                        finish()
+                    } else {
+                        error.text = ui.text("lock.wrong")
+                        input.text.clear()
+                        // A short pause between attempts keeps guessing slow.
+                        submit.postDelayed({ submit.isEnabled = true }, 2_000)
+                    }
+                }
+            }.start()
+        }
+        form.addView(input)
+        form.addView(error)
+        form.addView(submit)
+
+        val reveal = button(ui, ui.text("lock.unlock"), primary = false)
+        reveal.setOnClickListener {
+            reveal.visibility = View.GONE
+            form.visibility = View.VISIBLE
+            input.requestFocus()
+        }
+        column.addView(reveal)
+        column.addView(form)
     }
 
     private fun labelOf(packageName: String): String =
@@ -184,5 +292,6 @@ class BlockActivity : Activity() {
         const val EXTRA_PACKAGE = "package"
         const val EXTRA_MINDFUL = "mindful"
         const val EXTRA_DELAY_SEC = "delay_sec"
+        const val EXTRA_LOCKED = "locked"
     }
 }

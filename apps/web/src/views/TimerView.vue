@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, shallowRef, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChoiceGroup, FocusDial } from '@focus/ui';
-import type { BlockMode, SessionMode } from '@focus/core';
-import { countEnforcingDevices } from '@focus/core';
+import { ChoiceGroup, FocusDial, LockPrompt } from '@focus/ui';
+import type { BlockMode, LockScope, SessionMode } from '@focus/core';
+import { countEnforcingDevices, createLock, isLockActive } from '@focus/core';
 import PageHeading from '../components/PageHeading.vue';
+import PasswordField from '../components/PasswordField.vue';
 import TodayHabits from '../components/TodayHabits.vue';
 import { useUserCollection } from '../composables/useUserCollection';
 import { isNative } from '../native/platform';
@@ -29,7 +30,13 @@ onMounted(() => {
 const needsSetup = computed(() => native && blocker.ready.value && !blocker.enabled.value);
 
 const mode = shallowRef<SessionMode>('pomodoro');
-const blocksSomething = computed(() => focus.blockMode !== 'off');
+const lockEnabled = shallowRef(false);
+const lockScope = shallowRef<LockScope>('list');
+const lockPassword = shallowRef('');
+const lockConfirm = shallowRef('');
+const lockError = shallowRef<'tooShort' | 'mismatch' | null>(null);
+const blocksSomething = computed(() => lockEnabled.value || focus.blockMode !== 'off');
+const needsList = computed(() => blocksSomething.value && !(lockEnabled.value && lockScope.value === 'all'));
 const plannedList = computed(() => blocklists.value.find((l) => l.id === focus.blocklistId) ?? null);
 const activeList = computed(() => blocklists.value.find((l) => l.id === focus.session.blocklistId) ?? null);
 
@@ -38,13 +45,43 @@ watchEffect(() => {
   if (!blocksSomething.value || listsLoading.value || plannedList.value) return;
   focus.blocklistId = blocklists.value[0]?.id ?? null;
 });
-const canStart = computed(() => focus.loaded && (!blocksSomething.value || plannedList.value !== null));
+const canStart = computed(() => focus.loaded && (!needsList.value || plannedList.value !== null));
 const isIdle = computed(() => focus.session.status === 'idle');
 
 const modeOptions = computed(() => [
   { value: 'pomodoro' as SessionMode, label: t('timer.mode.pomodoro') },
   { value: 'deepWork' as SessionMode, label: t('timer.mode.deepWork') },
 ]);
+const scopeOptions = computed(() =>
+  (['list', 'all'] as LockScope[]).map((value) => ({ value, label: t(`timer.lock.scope.${value}`) })),
+);
+
+async function submit() {
+  let lock = null;
+  if (lockEnabled.value) {
+    lockError.value = lockPassword.value.length < 4 ? 'tooShort' : lockPassword.value !== lockConfirm.value ? 'mismatch' : null;
+    if (lockError.value) return;
+    lock = await createLock(lockPassword.value, lockScope.value);
+  }
+  await focus.start(mode.value, null, lock);
+  lockPassword.value = '';
+  lockConfirm.value = '';
+}
+
+const locked = computed(() => isLockActive(focus.session));
+const pending = shallowRef<'pause' | 'stop' | null>(null);
+
+function request(action: 'pause' | 'stop') {
+  if (locked.value) pending.value = action;
+  else void focus[action]();
+}
+
+function confirmPending() {
+  const action = pending.value;
+  pending.value = null;
+  if (action) void focus[action]();
+}
+
 const blockOptions = computed(() =>
   (['strict', 'mindful', 'off'] as BlockMode[]).map((value) => ({
     value,
@@ -98,10 +135,10 @@ const blockOptions = computed(() =>
       {{ t(`timer.errors.${focus.error}`) }}
     </p>
 
-    <form v-if="isIdle" class="flex w-full flex-col gap-5" @submit.prevent="focus.start(mode)">
+    <form v-if="isIdle" class="flex w-full flex-col gap-5" @submit.prevent="submit">
       <ChoiceGroup v-model="mode" :legend="t('timer.mode.label')" :options="modeOptions" />
-      <ChoiceGroup v-model="focus.blockMode" :legend="t('timer.blockMode.label')" :options="blockOptions" />
-      <div v-if="focus.blockMode !== 'off'">
+      <ChoiceGroup v-if="!lockEnabled" v-model="focus.blockMode" :legend="t('timer.blockMode.label')" :options="blockOptions" />
+      <div v-if="needsList">
         <label for="blocklist" class="field-label">{{ t('timer.blocklist.label') }}</label>
         <p v-if="!listsLoading && blocklists.length === 0" class="panel text-on-surface-muted">
           {{ t('timer.blocklist.required') }}
@@ -111,20 +148,48 @@ const blockOptions = computed(() =>
           <option v-for="list in blocklists" :key="list.id" :value="list.id">{{ list.name }}</option>
         </select>
       </div>
+      <div class="panel flex flex-col gap-4">
+        <label class="flex items-center gap-3 font-semibold">
+          <input v-model="lockEnabled" type="checkbox" class="size-6 accent-(--accent)" />
+          {{ t('timer.lock.toggle') }}
+        </label>
+        <p class="text-sm text-on-surface-muted">{{ t('timer.lock.help') }}</p>
+        <template v-if="lockEnabled">
+          <ChoiceGroup v-model="lockScope" :legend="t('timer.lock.scope.label')" :options="scopeOptions" />
+          <p class="text-sm text-on-surface-muted">{{ t('timer.lock.scopeHint') }}</p>
+          <PasswordField
+            v-model="lockPassword"
+            :label="t('timer.lock.password')"
+            :hint="t('timer.lock.passwordHint')"
+            :minlength="4"
+            autocomplete="new-password"
+          />
+          <PasswordField v-model="lockConfirm" :label="t('timer.lock.confirm')" :minlength="4" autocomplete="new-password" />
+          <p v-if="lockError" role="alert" class="font-semibold text-danger">
+            <span aria-hidden="true">&#9888; </span>{{ t(`timer.lock.${lockError}`) }}
+          </p>
+        </template>
+      </div>
       <button type="submit" class="btn btn-primary min-h-14 w-full text-lg" :disabled="!canStart">
         {{ t('timer.start') }}
       </button>
     </form>
 
-    <div v-else class="flex w-full gap-3">
-      <button v-if="focus.session.status === 'running'" type="button" class="btn btn-primary min-h-14 flex-1 text-lg" @click="focus.pause()">
+    <template v-else>
+      <p v-if="locked" class="panel w-full font-semibold">
+        <span aria-hidden="true">&#128274; </span>{{ t('timer.lock.active') }}
+      </p>
+      <LockPrompt v-if="pending && focus.session.lock" :lock="focus.session.lock" @confirm="confirmPending" @cancel="pending = null" />
+      <div v-else class="flex w-full gap-3">
+      <button v-if="focus.session.status === 'running'" type="button" class="btn btn-primary min-h-14 flex-1 text-lg" @click="request('pause')">
         {{ t('timer.pause') }}
       </button>
       <button v-else type="button" class="btn btn-primary min-h-14 flex-1 text-lg" @click="focus.resume()">
         {{ t('timer.resume') }}
       </button>
-      <button type="button" class="btn btn-danger min-h-14 flex-1 text-lg" @click="focus.stop()">{{ t('timer.stop') }}</button>
-    </div>
+      <button type="button" class="btn btn-danger min-h-14 flex-1 text-lg" @click="request('stop')">{{ t('timer.stop') }}</button>
+      </div>
+    </template>
 
     <TodayHabits />
   </div>
