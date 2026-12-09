@@ -1,16 +1,17 @@
 {
   "indexes": [
     {
-      "collectionGroup": "sessions",
-      "queryScope": "COLLECTION",
-      "fields": [{ "fieldPath": "endedAt", "order": "DESCENDING" }]
-    },
-    {
       "collectionGroup": "tasks",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "order", "order": "ASCENDING" }
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "order",
+          "order": "ASCENDING"
+        }
       ]
     }
   ],
