@@ -57,6 +57,12 @@ const MAX_ATTEMPTS = 3;
 
 const isRejected = (error: unknown) => (error as { code?: string })?.code === 'permission-denied';
 
+/** True when the stored session is exactly the one a previous attempt tried to write. */
+export const isSameWrite = (stored: ActiveSession, attempted: ActiveSession) =>
+  stored.version === attempted.version &&
+  stored.updatedAt === attempted.updatedAt &&
+  stored.sessionId === attempted.sessionId;
+
 /**
  * Applies a pure engine transition and persists history and daily stats in one atomic batch.
  * Concurrency is enforced by the security rules (the session version must grow by exactly one), so a
@@ -73,9 +79,15 @@ export async function commitTransition(
 ): Promise<{ session: ActiveSession; record: FocusRecord | null } | null> {
   const activeRef = doc(db, activeSessionPath(uid));
 
+  let attempted: { next: ActiveSession; record: FocusRecord | null } | null = null;
+
   for (let attempt = 1; ; attempt++) {
     const snap = await getDocFromServer(activeRef);
     const current = snap.exists() ? sessionFromData(snap.data()) : createIdleSession(deviceId, ctx.now);
+    // The SDK may resend a write after a stream restart: the first copy lands, the duplicate is rejected.
+    if (attempted && snap.exists() && isSameWrite(current, attempted.next)) {
+      return { session: attempted.next, record: attempted.record };
+    }
     const result = step(current);
     if (!result) return null;
 
@@ -90,6 +102,7 @@ export async function commitTransition(
       );
     }
     batch.set(activeRef, sessionToData(result.next));
+    attempted = { next: result.next, record };
 
     try {
       await batch.commit();
