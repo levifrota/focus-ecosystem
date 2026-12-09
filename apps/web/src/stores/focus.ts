@@ -2,7 +2,6 @@ import { defineStore } from 'pinia';
 import { computed, ref, shallowRef, watch } from 'vue';
 import {
   DEFAULT_TIMER_CONFIG,
-  InvalidTransitionError,
   completePhase,
   createIdleSession,
   isPhaseExpired,
@@ -12,9 +11,11 @@ import {
   shouldBlock,
   startSession,
   stopSession,
+  syncErrorKind,
   type ActiveSession,
   type BlockMode,
   type SessionMode,
+  type SyncErrorKind,
   type TimerConfig,
 } from '@focus/core';
 import { applyProgress, commit, watchSession, type TransitionStep } from '../lib/focusGateway';
@@ -49,7 +50,7 @@ export const useFocusStore = defineStore('focus', () => {
 
   const session = shallowRef<ActiveSession>(createIdleSession(deviceId, Date.now()));
   const loaded = shallowRef(false);
-  const error = shallowRef<'conflict' | 'offline' | null>(null);
+  const error = shallowRef<SyncErrorKind | null>(null);
   const now = shallowRef(Date.now());
   const timerConfig = ref<TimerConfig>(loadTimerConfig());
   const blockMode = ref<BlockMode>('strict');
@@ -76,8 +77,9 @@ export const useFocusStore = defineStore('focus', () => {
           session.value = next;
           loaded.value = true;
         },
-        () => {
-          error.value = 'offline';
+        (cause) => {
+          console.warn('[focus] session listener failed', cause);
+          error.value = syncErrorKind(cause, navigator.onLine);
         },
       );
     },
@@ -94,7 +96,8 @@ export const useFocusStore = defineStore('focus', () => {
       // Task and habit bookkeeping must not fail the session transition itself.
       if (result?.record) void applyProgress(uid, result.record).catch(() => {});
     } catch (cause) {
-      error.value = cause instanceof InvalidTransitionError ? 'conflict' : 'offline';
+      console.warn('[focus] session update failed', cause);
+      error.value = syncErrorKind(cause, navigator.onLine);
     }
   }
 

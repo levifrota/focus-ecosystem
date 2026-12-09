@@ -8,13 +8,13 @@ import {
 import { doc, getDoc } from 'firebase/firestore';
 import {
   DEFAULT_TIMER_CONFIG,
-  InvalidTransitionError,
   completePhase,
   createIdleSession,
   pauseSession,
   resumeSession,
   startSession,
   stopSession,
+  syncErrorKind,
   type ActiveSession,
 } from '@focus/core';
 import {
@@ -164,7 +164,7 @@ export default defineBackground(() => {
       return { ok: true };
     } catch (cause) {
       console.error('[focus] transition failed', cause);
-      return { ok: false, reason: cause instanceof InvalidTransitionError ? 'conflict' : 'offline' };
+      return { ok: false, reason: syncErrorKind(cause, navigator.onLine) };
     }
   }
 

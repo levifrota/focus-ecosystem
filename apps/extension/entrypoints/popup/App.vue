@@ -74,7 +74,7 @@ const openOptions = () => browser.runtime.openOptionsPage();
 
       <p v-if="failure" role="alert" class="text-center font-semibold text-danger">
         <span aria-hidden="true">⚠ </span>
-        {{ failure === 'conflict' ? t('timer.conflict') : failure === 'auth' ? t('auth.error') : t('common.offline') }}
+        {{ failure === 'auth' ? t('auth.error') : t(`timer.errors.${failure}`) }}
       </p>
 
       <form v-if="isIdle" class="flex flex-col gap-3" @submit.prevent="start">

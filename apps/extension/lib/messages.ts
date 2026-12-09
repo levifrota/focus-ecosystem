@@ -1,9 +1,9 @@
-import type { ActiveSession, BlockMode, SessionMode } from '@focus/core';
+import type { ActiveSession, BlockMode, SessionMode, SyncErrorKind } from '@focus/core';
 import type { Preferences } from '@focus/ui';
 
 export const STATE_KEY = 'focus.state';
 
-export type FailureReason = 'auth' | 'conflict' | 'offline';
+export type FailureReason = 'auth' | SyncErrorKind;
 
 export type Request =
   | { type: 'sign-in'; email: string; password: string }

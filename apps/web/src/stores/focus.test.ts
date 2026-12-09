@@ -113,14 +113,17 @@ describe('focus store', () => {
     );
   });
 
-  it('maps a lost race to a conflict error and other failures to offline', async () => {
+  it('maps a lost race to a conflict error and other failures by their cause', async () => {
     const store = useFocusStore();
     gateway.failWith = new InvalidTransitionError('start', 'running');
     await store.start('pomodoro');
     expect(store.error).toBe('conflict');
-    gateway.failWith = new Error('unavailable');
+    gateway.failWith = Object.assign(new Error('unavailable'), { code: 'unavailable' });
     await store.start('pomodoro');
     expect(store.error).toBe('offline');
+    gateway.failWith = Object.assign(new Error('denied'), { code: 'permission-denied' });
+    await store.start('pomodoro');
+    expect(store.error).toBe('denied');
     gateway.failWith = null;
     await store.start('pomodoro');
     expect(store.error).toBeNull();
