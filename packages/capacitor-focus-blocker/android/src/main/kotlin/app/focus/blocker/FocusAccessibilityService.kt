@@ -19,7 +19,8 @@ class FocusAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val packageName = event.packageName?.toString() ?: return
-        Enforcer.onForegroundApp(this, packageName)
+        runCatching { Enforcer.onForegroundApp(this, packageName) }
+            .onFailure { android.util.Log.e("FocusBlocker", "enforcement failed for $packageName", it) }
     }
 
     override fun onInterrupt() = Unit

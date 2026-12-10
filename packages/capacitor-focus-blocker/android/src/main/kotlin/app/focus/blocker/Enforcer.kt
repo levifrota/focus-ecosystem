@@ -21,7 +21,9 @@ object Enforcer {
         val allowed = if (policy?.scope == BlockScope.ALL) LockAllowlist.resolve(app, store.lockAllowedApps, nowMs) else emptySet()
         val decision = engine(app).decide(packageName, policy, nowMs, store.allowances(), store.mindfulApps, allowed)
 
-        if (decision != Decision.Allow) Log.i("FocusBlocker", "$packageName -> $decision")
+        if (policy != null || decision != Decision.Allow) {
+            Log.i("FocusBlocker", "$packageName -> $decision (scope=${policy?.scope} packages=${policy?.packages?.size} locked=${policy?.lock != null})")
+        }
         val locked = policy?.lock != null && nowMs < policy.endsAtMs
         when (decision) {
             Decision.Allow -> Unit
