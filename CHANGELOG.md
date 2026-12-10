@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/levifrota/focus-ecosystem/compare/v1.1.0...v1.2.0) (2026-12-10)
+
+
+### Features
+
+* use the accent wave logo as favicon, extension icon and Android launcher icon ([c9948ee](https://github.com/levifrota/focus-ecosystem/commit/c9948eea78307e88f5a1c38504ecaa8136f84c38))
+
 # [1.1.0](https://github.com/levifrota/focus-ecosystem/compare/v1.0.0...v1.1.0) (2026-12-10)
 
 
