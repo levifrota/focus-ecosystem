@@ -36,40 +36,14 @@ jobs:
       - if: steps.release.outputs.new_release_published == 'true'
         name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-      # Without the signing secrets the build would only fail at the packaging step, so say which ones are missing.
+      # The APK is optional: without its secrets the step names the missing ones and the release still succeeds.
       - if: steps.release.outputs.new_release_published == 'true'
-        id: android-secrets
-        name: Check the Android release secrets
-        env:
-          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
-          FOCUS_ANDROID_KEYSTORE_BASE64: ${{ secrets.FOCUS_ANDROID_KEYSTORE_BASE64 }}
-          FOCUS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.FOCUS_ANDROID_KEYSTORE_PASSWORD }}
-          FOCUS_ANDROID_KEY_ALIAS: ${{ secrets.FOCUS_ANDROID_KEY_ALIAS }}
-          FOCUS_ANDROID_KEY_PASSWORD: ${{ secrets.FOCUS_ANDROID_KEY_PASSWORD }}
-          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
-          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
-          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
-        run: |
-          missing=""
-          for name in GOOGLE_SERVICES_JSON_BASE64 FOCUS_ANDROID_KEYSTORE_BASE64 FOCUS_ANDROID_KEYSTORE_PASSWORD \
-            FOCUS_ANDROID_KEY_ALIAS FOCUS_ANDROID_KEY_PASSWORD VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN \
-            VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID; do
-            [ -n "${!name}" ] || missing="$missing $name"
-          done
-          if [ -n "$missing" ]; then
-            echo "::warning title=Signed APK skipped::Add these repository secrets to attach an APK to releases:$missing"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - if: steps.release.outputs.new_release_published == 'true' && steps.android-secrets.outputs.ready == 'true'
         name: Build and attach the signed APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
           FOCUS_ANDROID_KEYSTORE_BASE64: ${{ secrets.FOCUS_ANDROID_KEYSTORE_BASE64 }}
+          FOCUS_ANDROID_KEYSTORE_FILE: ${{ secrets.FOCUS_ANDROID_KEYSTORE_FILE }}
           FOCUS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.FOCUS_ANDROID_KEYSTORE_PASSWORD }}
           FOCUS_ANDROID_KEY_ALIAS: ${{ secrets.FOCUS_ANDROID_KEY_ALIAS }}
           FOCUS_ANDROID_KEY_PASSWORD: ${{ secrets.FOCUS_ANDROID_KEY_PASSWORD }}
@@ -79,8 +53,27 @@ jobs:
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
           VERSION: ${{ steps.release.outputs.new_release_version }}
         run: |
+          # A keystore secret holds the file's base64; a value that is a local path (as in .env) cannot work in CI.
+          keystore_b64="$FOCUS_ANDROID_KEYSTORE_BASE64"
+          case "$FOCUS_ANDROID_KEYSTORE_FILE" in ""|/*|~*|[A-Za-z]:*) ;; *) keystore_b64="${keystore_b64:-$FOCUS_ANDROID_KEYSTORE_FILE}" ;; esac
+          export FOCUS_ANDROID_KEY_ALIAS="${FOCUS_ANDROID_KEY_ALIAS:-focus}"
+          # PKCS12 keystores use one password for the store and the key.
+          export FOCUS_ANDROID_KEY_PASSWORD="${FOCUS_ANDROID_KEY_PASSWORD:-$FOCUS_ANDROID_KEYSTORE_PASSWORD}"
+
+          missing=""
+          [ -n "$GOOGLE_SERVICES_JSON_BASE64" ] || missing="$missing GOOGLE_SERVICES_JSON_BASE64"
+          [ -n "$keystore_b64" ] || missing="$missing FOCUS_ANDROID_KEYSTORE_BASE64(base64 of the .jks file)"
+          for name in FOCUS_ANDROID_KEYSTORE_PASSWORD VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN \
+            VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning title=Signed APK skipped::Add these repository secrets to attach an APK to releases:$missing"
+            exit 0
+          fi
+
           echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > apps/web/android/app/google-services.json
-          echo "$FOCUS_ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/focus-release.jks"
+          echo "$keystore_b64" | base64 -d > "$RUNNER_TEMP/focus-release.jks"
           export FOCUS_ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/focus-release.jks"
           # Fail here, with a clear message, if the keystore or its passwords are wrong.
           keytool -list -keystore "$FOCUS_ANDROID_KEYSTORE_FILE" -storepass "$FOCUS_ANDROID_KEYSTORE_PASSWORD" -alias "$FOCUS_ANDROID_KEY_ALIAS" > /dev/null
