@@ -64,8 +64,9 @@ if (isNative()) {
   <header class="mx-auto flex max-w-4xl items-center gap-4 px-5 pb-2" :style="{ paddingTop: 'calc(var(--inset-top) + 1rem)' }">
     <RouterLink :to="{ name: 'timer' }" class="flex items-center gap-2 text-2xl font-bold tracking-tight">
       <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" class="text-accent">
+        <clipPath id="logo-clip"><circle cx="16" cy="16" r="13.2" /></clipPath>
         <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5" />
-        <path d="M4 18q4-3 8 0t8 0 8 0v2a12 12 0 0 1-24 0z" fill="currentColor" />
+        <path clip-path="url(#logo-clip)" d="M0 18q4-3 8 0t8 0 8 0 8 0v14H0z" fill="currentColor" />
       </svg>
       {{ t('app.name') }}
     </RouterLink>
