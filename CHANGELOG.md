@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/levifrota/focus-ecosystem/compare/v1.0.0...v1.1.0) (2026-12-10)
+
+
+### Features
+
+* add always-on website blocking with an optional password, and keep unsent settings edits ([724bd47](https://github.com/levifrota/focus-ecosystem/commit/724bd473f02113e8499d6710d921ec370daabc69))
+
 # 1.0.0 (2026-12-10)
 
 
