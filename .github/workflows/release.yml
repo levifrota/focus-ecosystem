@@ -36,21 +36,54 @@ jobs:
       - if: steps.release.outputs.new_release_published == 'true'
         name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      # Without the signing secrets the build would only fail at the packaging step, so say which ones are missing.
       - if: steps.release.outputs.new_release_published == 'true'
-        name: Build and attach the signed APK
+        id: android-secrets
+        name: Check the Android release secrets
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          FOCUS_ANDROID_KEYSTORE_BASE64: ${{ secrets.FOCUS_ANDROID_KEYSTORE_BASE64 }}
+          FOCUS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.FOCUS_ANDROID_KEYSTORE_PASSWORD }}
+          FOCUS_ANDROID_KEY_ALIAS: ${{ secrets.FOCUS_ANDROID_KEY_ALIAS }}
+          FOCUS_ANDROID_KEY_PASSWORD: ${{ secrets.FOCUS_ANDROID_KEY_PASSWORD }}
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
           VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+        run: |
+          missing=""
+          for name in GOOGLE_SERVICES_JSON_BASE64 FOCUS_ANDROID_KEYSTORE_BASE64 FOCUS_ANDROID_KEYSTORE_PASSWORD \
+            FOCUS_ANDROID_KEY_ALIAS FOCUS_ANDROID_KEY_PASSWORD VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN \
+            VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning title=Signed APK skipped::Add these repository secrets to attach an APK to releases:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.release.outputs.new_release_published == 'true' && steps.android-secrets.outputs.ready == 'true'
+        name: Build and attach the signed APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          FOCUS_ANDROID_KEYSTORE_BASE64: ${{ secrets.FOCUS_ANDROID_KEYSTORE_BASE64 }}
           FOCUS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.FOCUS_ANDROID_KEYSTORE_PASSWORD }}
           FOCUS_ANDROID_KEY_ALIAS: ${{ secrets.FOCUS_ANDROID_KEY_ALIAS }}
           FOCUS_ANDROID_KEY_PASSWORD: ${{ secrets.FOCUS_ANDROID_KEY_PASSWORD }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VERSION: ${{ steps.release.outputs.new_release_version }}
         run: |
-          echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > apps/web/android/app/google-services.json
-          echo "${{ secrets.FOCUS_ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/focus-release.jks"
+          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > apps/web/android/app/google-services.json
+          echo "$FOCUS_ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/focus-release.jks"
           export FOCUS_ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/focus-release.jks"
+          # Fail here, with a clear message, if the keystore or its passwords are wrong.
+          keytool -list -keystore "$FOCUS_ANDROID_KEYSTORE_FILE" -storepass "$FOCUS_ANDROID_KEYSTORE_PASSWORD" -alias "$FOCUS_ANDROID_KEY_ALIAS" > /dev/null
           pnpm --filter @focus/web android:release
-          cp apps/web/android/app/build/outputs/apk/release/app-release.apk "focus-${{ steps.release.outputs.new_release_version }}.apk"
-          gh release upload "v${{ steps.release.outputs.new_release_version }}" "focus-${{ steps.release.outputs.new_release_version }}.apk"
+          cp apps/web/android/app/build/outputs/apk/release/app-release.apk "focus-$VERSION.apk"
+          gh release upload "v$VERSION" "focus-$VERSION.apk"
