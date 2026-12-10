@@ -74,6 +74,15 @@ Pin the extension, open its popup and sign in with your email and password, then
 
 `apps/web/public/_redirects` makes deep links fall back to `index.html`.
 
+## Deploy the web app to Vercel
+
+`vercel.json` at the repository root already sets the install and build commands, the output folder (`apps/web/dist`), the single-page fallback and cache headers.
+
+1. Import the GitHub repository in Vercel and keep the root directory at the repository root. Under *Settings > General* set the Node.js version to 24.x.
+2. Add the `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` and `VITE_FIREBASE_APP_ID` environment variables (public client settings, as in `.env.example`), with `VITE_USE_EMULATOR` set to `false`.
+3. In the Firebase console add your `*.vercel.app` domain (and any custom domain) under **Authentication > Settings > Authorized domains**.
+4. Deploy the rules as described in **Set up the Firebase project**.
+
 ## Android app (sideloaded APK)
 
 `apps/web` is wrapped with Capacitor; the Kotlin plugin in `packages/capacitor-focus-blocker` detects the foreground app (accessibility service, usage-access fallback), shows the strict or mindful block screen, and follows the shared session with the native Firestore SDK from a foreground service.

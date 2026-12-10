@@ -78,8 +78,19 @@ export function createAppRouter(i18n: ReturnType<typeof createAppI18n>) {
     ],
   });
 
+  // Signing out (or losing the session) while on a private page must leave it, not just hide the menu.
+  let watchingSession = false;
   router.beforeEach(async (to) => {
     const auth = useAuthStore();
+    if (!watchingSession) {
+      watchingSession = true;
+      watch(
+        () => auth.user,
+        (user) => {
+          if (!user && !router.currentRoute.value.meta.public) void router.replace({ name: 'sign-in' });
+        },
+      );
+    }
     if (!auth.ready) {
       await new Promise<void>((resolve) => {
         const stop = watch(

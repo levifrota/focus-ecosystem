@@ -119,6 +119,19 @@ test.describe('settings', () => {
   });
 });
 
+test.describe('signing out', () => {
+  test('returns to the sign-in screen and keeps private pages closed', async ({ page }) => {
+    await signUp(page);
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page).toHaveURL(/sign-in/);
+    await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
+
+    await page.goto('/habits');
+    await expect(page).toHaveURL(/sign-in/);
+  });
+});
+
 test.describe('blocking setup', () => {
   test('explains why a session cannot start without a blocklist and offers to turn blocking off', async ({ page }) => {
     await signUp(page);
