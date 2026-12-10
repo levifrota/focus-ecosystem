@@ -98,6 +98,25 @@ describe('profile', () => {
   });
 });
 
+describe('standing block', () => {
+  const standing = (over: Record<string, unknown> = {}) => ({ domains: ['reddit.com'], mode: 'strict', lock: null, updatedAt: NOW, ...over });
+  const ref = (db: ReturnType<typeof alice>, uid = 'alice') => doc(db, `users/${uid}/settings/standing`);
+
+  it('lets the owner save and read it, and nobody else', async () => {
+    await assertSucceeds(setDoc(ref(alice()), standing()));
+    await assertSucceeds(getDoc(ref(alice())));
+    await assertFails(getDoc(ref(bob(), 'alice')));
+    await assertFails(setDoc(ref(bob(), 'alice'), standing()));
+  });
+
+  it('rejects unknown modes, extra fields, oversized lists and malformed locks', async () => {
+    await assertFails(setDoc(ref(alice()), standing({ mode: 'off' })));
+    await assertFails(setDoc(ref(alice()), standing({ extra: 1 })));
+    await assertFails(setDoc(ref(alice()), standing({ domains: Array.from({ length: 501 }, (_, i) => `d${i}.com`) })));
+    await assertFails(setDoc(ref(alice()), standing({ lock: { scope: 'list' } })));
+  });
+});
+
 describe('activeSession', () => {
   const lock = (over: Record<string, unknown> = {}) => ({
     scope: 'all',

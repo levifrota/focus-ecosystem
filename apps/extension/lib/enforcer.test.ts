@@ -7,6 +7,7 @@ import {
   type ActiveSession,
   type BlockMode,
 } from '@focus/core';
+import { EMPTY_STANDING, type StandingBlock } from '@focus/core';
 import { createEnforcer, type Dnr } from './enforcer';
 import type { DnrRule } from './rules';
 
@@ -192,5 +193,65 @@ describe('createEnforcer concurrency', () => {
 
     expect(results.map((r) => r.status)).toEqual(['fulfilled', 'fulfilled']);
     expect(rules).toHaveLength(2);
+  });
+});
+
+describe('createEnforcer standing block', () => {
+  const idle = () => createIdleSession('a', T0);
+  const standing = (over: Partial<StandingBlock> = {}): StandingBlock => ({
+    ...EMPTY_STANDING,
+    domains: ['news.com', 'video.com'],
+    ...over,
+  });
+  const modeOf = (rule: DnrRule) =>
+    rule.action.type === 'redirect' ? /mode=(\w+)/.exec(rule.action.redirect.regexSubstitution)?.[1] : undefined;
+
+  it('blocks the standing sites with no focus session running', async () => {
+    const t = setup();
+    expect(await t.enforcer.reconcile(idle(), standing())).toEqual({ enforcing: true, domains: 2 });
+    expect(t.rules().map(modeOf)).toEqual(['strict', 'strict']);
+  });
+
+  it('does nothing without a session or standing sites', async () => {
+    const t = setup({ stale: [1, 2] });
+    expect(await t.enforcer.reconcile(idle(), null)).toEqual({ enforcing: false, domains: 0 });
+    expect(await t.enforcer.reconcile(idle(), standing({ domains: [] }))).toEqual({ enforcing: false, domains: 0 });
+    expect(t.ids()).toEqual([]);
+  });
+
+  it('keeps standing sites blocked while a session is paused or between focus phases', async () => {
+    const t = setup();
+    const paused = pauseSession(session(), T0 + MIN);
+    await t.enforcer.reconcile(paused, standing());
+    expect(t.rules()).toHaveLength(2);
+  });
+
+  it('merges session and standing sites, with strict winning for a site in both', async () => {
+    const t = setup({ domains: ['news.com', 'chat.com'] });
+    const mindfulSession = session({ blockMode: 'mindful' });
+    const state = await t.enforcer.reconcile(mindfulSession, standing({ domains: ['news.com', 'video.com'] }));
+    expect(state).toEqual({ enforcing: true, domains: 3 });
+    const byDomain = Object.fromEntries(
+      t.rules().map((r) => [r.condition.requestDomains[0], modeOf(r)]),
+    );
+    expect(byDomain).toEqual({ 'news.com': 'strict', 'chat.com': 'mindful', 'video.com': 'strict' });
+    expect(new Set(t.ids()).size).toBe(t.ids().length);
+  });
+
+  it('lets a mindful standing site through for the requested time, then blocks it again', async () => {
+    const t = setup();
+    const block = standing({ mode: 'mindful', domains: ['news.com'] });
+    expect(await t.enforcer.allow(idle(), 'news.com', 5 * MIN, block)).toBe(true);
+    expect(t.rules().some((r) => r.action.type === 'allow')).toBe(true);
+
+    t.advance(5 * MIN + 1);
+    await t.enforcer.reconcile(idle(), block);
+    expect(t.rules().some((r) => r.action.type === 'allow')).toBe(false);
+  });
+
+  it('refuses to unlock a strict standing site or one that is not blocked', async () => {
+    const t = setup();
+    expect(await t.enforcer.allow(idle(), 'news.com', MIN, standing())).toBe(false);
+    expect(await t.enforcer.allow(idle(), 'other.com', MIN, standing({ mode: 'mindful' }))).toBe(false);
   });
 });

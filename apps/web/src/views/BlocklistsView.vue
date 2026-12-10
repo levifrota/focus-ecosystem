@@ -5,6 +5,7 @@ import { parseDomainList, type BlockMode } from '@focus/core';
 import AppIcon from '../components/AppIcon.vue';
 import AppPicker from '../components/AppPicker.vue';
 import PageHeading from '../components/PageHeading.vue';
+import StandingBlockPanel from '../components/StandingBlockPanel.vue';
 import { useUserCollection } from '../composables/useUserCollection';
 import { isNative } from '../native/platform';
 
@@ -75,6 +76,8 @@ async function submit() {
 
 <template>
   <PageHeading>{{ t('blocklists.title') }}</PageHeading>
+
+  <StandingBlockPanel class="mb-8" />
 
   <form class="panel mb-6 flex flex-col gap-4" @submit.prevent="submit">
     <div>

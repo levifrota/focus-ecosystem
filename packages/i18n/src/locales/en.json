@@ -314,6 +314,10 @@
       "continue": "Continue to {domain} for 5 minutes",
       "breathIn": "Breathe in",
       "breathOut": "Breathe out"
+    },
+    "standing": {
+      "title": "This site is always blocked",
+      "description": "{domain} is on your always-blocked list. You can change the list in the Focus app, on the Blocklists page."
     }
   },
   "settings": {
@@ -350,5 +354,23 @@
       "cycles": "Focus cycles before long break",
       "deepWork": "Deep work minutes"
     }
+  },
+  "standing": {
+    "title": "Always blocked websites",
+    "intro": "The browser extension blocks these sites all the time, without a focus session.",
+    "howToBlock": "How to block",
+    "save": "Save always-blocked sites",
+    "saved": "Saved.",
+    "password": {
+      "title": "Password",
+      "intro": "Optional. With a password, removing a site, loosening the mode, changing the password or signing out of the extension needs it.",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "set": "Set password",
+      "on": "A password protects this list.",
+      "change": "Change password",
+      "remove": "Remove password"
+    },
+    "sites": "Websites to always block"
   }
 }

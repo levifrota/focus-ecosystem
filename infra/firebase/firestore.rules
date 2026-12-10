@@ -58,6 +58,15 @@ service cloud.firestore {
         && isInt(l.iterations, 1000, 1000000);
     }
 
+    function validStanding(d) {
+      return d.keys().hasOnly(['domains', 'mode', 'lock', 'updatedAt'])
+        && d.keys().hasAll(['domains', 'mode', 'lock', 'updatedAt'])
+        && d.domains is list && d.domains.size() <= 500
+        && d.mode in ['strict', 'mindful']
+        && (d.lock == null || validLock(d.lock))
+        && d.updatedAt is number;
+    }
+
     function validSession(d) {
       return d.keys().hasOnly([
           'status', 'sessionId', 'mode', 'phase', 'cycleIndex', 'cyclesPlanned', 'startedAt',
@@ -177,6 +186,11 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && validProfile(incoming());
+
+      match /settings/standing {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validStanding(incoming());
+      }
 
       match /runtime/activeSession {
         allow read, delete: if isOwner(uid);

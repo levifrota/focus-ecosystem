@@ -8,6 +8,7 @@ import {
 import { doc, getDoc } from 'firebase/firestore';
 import {
   DEFAULT_TIMER_CONFIG,
+  EMPTY_STANDING,
   completePhase,
   createIdleSession,
   pauseSession,
@@ -16,6 +17,7 @@ import {
   stopSession,
   syncErrorKind,
   type ActiveSession,
+  type StandingBlock,
 } from '@focus/core';
 import {
   applyFocusProgress,
@@ -26,6 +28,7 @@ import {
   watchActiveSession,
   watchCollection,
   watchProfile,
+  watchStanding,
   type TransitionStep,
 } from '@focus/firebase';
 import { createEnforcer, type Dnr } from '../../lib/enforcer';
@@ -64,6 +67,7 @@ export default defineBackground(() => {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   let uid: string | null = null;
   let session: ActiveSession | null = null;
+  let standing: StandingBlock = EMPTY_STANDING;
   let state: ExtensionState = EMPTY_STATE;
   let stops: Array<() => void> = [];
   let lastEnforcing: boolean | null = null;
@@ -100,7 +104,7 @@ export default defineBackground(() => {
     session = next;
     let enforcement = { enforcing: false, domains: 0 };
     try {
-      enforcement = await enforcer.reconcile(next);
+      enforcement = await enforcer.reconcile(next, standing);
     } catch (cause) {
       // Rules stay as they were; the keepalive alarm retries shortly.
       console.error('[focus] enforcement failed', cause);
@@ -126,6 +130,13 @@ export default defineBackground(() => {
     }
   }
 
+  // The standing block applies with or without a session, so an idle one stands in until the real one arrives.
+  async function onStanding(next: StandingBlock): Promise<void> {
+    standing = next;
+    await publish({ standing: next });
+    await onSession(session ?? createIdleSession(await deviceId, Date.now()));
+  }
+
   async function attach(nextUid: string | null): Promise<void> {
     stops.forEach((stop) => stop());
     stops = [];
@@ -134,7 +145,8 @@ export default defineBackground(() => {
 
     if (!nextUid) {
       session = null;
-      await enforcer.reconcile(createIdleSession(await deviceId, Date.now())).catch(() => {});
+      standing = EMPTY_STANDING;
+      await enforcer.reconcile(createIdleSession(await deviceId, Date.now()), standing).catch(() => {});
       await browser.action.setBadgeText({ text: '' });
       await publish({ ...EMPTY_STATE, ready: true });
       return;
@@ -144,6 +156,7 @@ export default defineBackground(() => {
     await publish({ signedIn: true, email: auth.currentUser?.email ?? null });
     stops.push(
       watchActiveSession(db, nextUid, id, (next) => void onSession(next)),
+      watchStanding(db, nextUid, (next) => void onStanding(next)),
       watchCollection<{ name: string }>(db, nextUid, 'blocklists', 'createdAt', (items) => {
         void publish({ blocklists: items.map((i) => ({ id: i.id, name: i.name })) });
       }),
@@ -203,8 +216,8 @@ export default defineBackground(() => {
       case 'stop':
         return run((at) => (cur) => stopSession(cur, at));
       case 'allow': {
-        if (!session) return { ok: false, reason: 'offline' };
-        const allowed = await enforcer.allow(session, request.domain, MINDFUL_ALLOW_MS);
+        const current = session ?? createIdleSession(await deviceId, Date.now());
+        const allowed = await enforcer.allow(current, request.domain, MINDFUL_ALLOW_MS, standing);
         return allowed ? { ok: true } : { ok: false, reason: 'conflict' };
       }
       case 'save-preferences': {
@@ -229,7 +242,7 @@ export default defineBackground(() => {
   browser.alarms.onAlarm.addListener((alarm) => {
     void ready.then(async () => {
       if (alarm.name === EXPIRY_ALARM) await run((at) => (cur) => completePhase(cur, at));
-      else if (alarm.name === KEEPALIVE_ALARM && session) await onSession(session);
+      else if (alarm.name === KEEPALIVE_ALARM && uid) await onSession(session ?? createIdleSession(await deviceId, Date.now()));
     });
   });
 

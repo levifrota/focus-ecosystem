@@ -1,5 +1,5 @@
-import { shouldBlock, type ActiveSession } from '@focus/core';
-import { buildAllowRules, buildBlockRules, type DnrRule } from './rules';
+import { shouldBlock, type ActiveSession, type StandingBlock } from '@focus/core';
+import { MINDFUL_RULE_BASE, buildAllowRules, buildBlockRules, type DnrRule } from './rules';
 
 export interface Dnr {
   getDynamicRules(): Promise<Array<{ id: number }>>;
@@ -39,12 +39,39 @@ export function createEnforcer(deps: EnforcerDeps) {
     await deps.dnr.updateDynamicRules({ removeRuleIds: existing.map((r) => r.id), addRules: [] });
   }
 
-  /** Makes the browser's blocking rules match the shared session; safe to call repeatedly. */
-  async function reconcileNow(session: ActiveSession): Promise<EnforcementState> {
+  interface Plan {
+    strict: string[];
+    /** Mindful sites mapped to the time their pass may not outlive (the focus phase end), or null for none. */
+    mindful: Map<string, number | null>;
+  }
+
+  /** Session sites and the always-on standing sites combined; strict wins when a site is in both. */
+  async function plan(session: ActiveSession, standing: StandingBlock | null, now: number): Promise<Plan> {
+    const strict = new Set<string>();
+    const mindful = new Map<string, number | null>();
+    if (shouldBlock(session, now) && session.blocklistId) {
+      for (const domain of await deps.loadDomains(session.blocklistId)) {
+        if (session.blockMode === 'mindful') mindful.set(domain, session.phaseEndsAt);
+        else strict.add(domain);
+      }
+    }
+    for (const domain of standing?.domains ?? []) {
+      if (standing!.mode === 'strict') {
+        strict.add(domain);
+        mindful.delete(domain);
+      } else if (!strict.has(domain) && !mindful.has(domain)) {
+        mindful.set(domain, null);
+      }
+    }
+    return { strict: [...strict], mindful };
+  }
+
+  /** Makes the browser's blocking rules match the shared session and standing block; safe to call repeatedly. */
+  async function reconcileNow(session: ActiveSession, standing: StandingBlock | null): Promise<EnforcementState> {
     const now = deps.now();
-    const domains =
-      shouldBlock(session, now) && session.blocklistId ? await deps.loadDomains(session.blocklistId) : [];
-    if (domains.length === 0) {
+    const { strict, mindful } = await plan(session, standing, now);
+    const total = strict.length + mindful.size;
+    if (total === 0) {
       await clear();
       return { enforcing: false, domains: 0 };
     }
@@ -53,36 +80,41 @@ export function createEnforcer(deps: EnforcerDeps) {
     const active = Object.fromEntries(Object.entries(stored).filter(([, expiresAt]) => expiresAt > now));
     if (Object.keys(active).length !== Object.keys(stored).length) await deps.allowances.set(active);
 
+    const mindfulDomains = [...mindful.keys()];
     const existing = await deps.dnr.getDynamicRules();
     await deps.dnr.updateDynamicRules({
       removeRuleIds: existing.map((r) => r.id),
       addRules: [
-        ...buildBlockRules(domains, session.blockMode, deps.extensionOrigin),
-        ...buildAllowRules(domains.filter((d) => d in active)),
+        ...buildBlockRules(strict, 'strict', deps.extensionOrigin),
+        ...buildBlockRules(mindfulDomains, 'mindful', deps.extensionOrigin, MINDFUL_RULE_BASE),
+        ...buildAllowRules(mindfulDomains.filter((d) => d in active)),
       ],
     });
-    return { enforcing: true, domains: domains.length };
+    return { enforcing: true, domains: total };
   }
 
-  /** Mindful pause: lets one blocked domain through briefly, never past the end of the focus phase. */
-  async function allowNow(session: ActiveSession, domain: string, ms: number): Promise<boolean> {
-    if (session.blockMode !== 'mindful' || !shouldBlock(session, deps.now()) || !session.blocklistId) {
-      return false;
-    }
-    const domains = await deps.loadDomains(session.blocklistId);
-    if (!domains.includes(domain)) return false;
+  /** Mindful pause: lets one blocked site through briefly, never past the end of the focus phase it belongs to. */
+  async function allowNow(
+    session: ActiveSession,
+    domain: string,
+    ms: number,
+    standing: StandingBlock | null,
+  ): Promise<boolean> {
+    const now = deps.now();
+    const { mindful } = await plan(session, standing, now);
+    if (!mindful.has(domain)) return false;
 
+    const cap = mindful.get(domain);
     const stored = await deps.allowances.get();
-    await deps.allowances.set({
-      ...stored,
-      [domain]: Math.min(deps.now() + ms, session.phaseEndsAt ?? deps.now()),
-    });
-    await reconcileNow(session);
+    await deps.allowances.set({ ...stored, [domain]: cap == null ? now + ms : Math.min(now + ms, cap) });
+    await reconcileNow(session, standing);
     return true;
   }
 
   return {
-    reconcile: (session: ActiveSession) => serial(() => reconcileNow(session)),
-    allow: (session: ActiveSession, domain: string, ms: number) => serial(() => allowNow(session, domain, ms)),
+    reconcile: (session: ActiveSession, standing: StandingBlock | null = null) =>
+      serial(() => reconcileNow(session, standing)),
+    allow: (session: ActiveSession, domain: string, ms: number, standing: StandingBlock | null = null) =>
+      serial(() => allowNow(session, domain, ms, standing)),
   };
 }

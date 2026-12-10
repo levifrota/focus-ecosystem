@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onScopeDispose, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { remainingMs } from '@focus/core';
+import { remainingMs, shouldBlock } from '@focus/core';
 import { LiveAnnouncer, formatClock, useAnnouncer } from '@focus/ui';
 import { useProfilePreferences } from '../../lib/bootstrap';
 import { returnUrl } from '../../lib/returnUrl';
@@ -30,6 +30,9 @@ const ticker = setInterval(() => {
 onScopeDispose(() => clearInterval(ticker));
 
 const remaining = computed(() => (state.value.session ? remainingMs(state.value.session, now.value) : 0));
+const sessionBlocking = computed(() => !!state.value.session && shouldBlock(state.value.session, now.value));
+// A site that is only on the always-blocked list is not tied to any focus phase.
+const standingOnly = computed(() => !sessionBlocking.value && state.value.standing.domains.includes(domain));
 const canContinue = computed(() => mindful && secondsLeft.value === 0);
 const heading = useTemplateRef<HTMLHeadingElement>('heading');
 onMounted(() => heading.value?.focus());
@@ -44,9 +47,13 @@ async function continueToSite() {
 
 <template>
   <main class="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-6 px-4 py-10 text-center">
-    <h1 ref="heading" tabindex="-1" class="text-3xl font-bold">{{ t('blocked.title') }}</h1>
-    <p>{{ t('blocked.description', { domain }) }}</p>
-    <p class="text-lg font-semibold tabular-nums">{{ t('blocked.remaining', { time: formatClock(remaining) }) }}</p>
+    <h1 ref="heading" tabindex="-1" class="text-3xl font-bold">
+      {{ standingOnly ? t('blocked.standing.title') : t('blocked.title') }}
+    </h1>
+    <p>{{ standingOnly ? t('blocked.standing.description', { domain }) : t('blocked.description', { domain }) }}</p>
+    <p v-if="!standingOnly" class="text-lg font-semibold tabular-nums">
+      {{ t('blocked.remaining', { time: formatClock(remaining) }) }}
+    </p>
 
     <template v-if="mindful">
       <p class="text-lg">{{ t('blocked.mindful.prompt') }}</p>

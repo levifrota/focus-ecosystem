@@ -19,7 +19,7 @@ async function signUpWithBlocklist(page: Page) {
   await signUp(page);
   await page.getByRole('link', { name: 'Blocklists', exact: true }).click();
   await page.getByLabel('Name').fill('Social');
-  await page.getByLabel('Websites').fill('example.com');
+  await page.getByLabel('Websites', { exact: true }).fill('example.com');
   await page.getByRole('button', { name: 'Save blocklist' }).click();
   await expect(page.getByText('Social')).toBeVisible();
   await page.getByRole('link', { name: 'Timer', exact: true }).click();
@@ -108,7 +108,7 @@ test.describe('settings', () => {
     await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'xlarge');
 
     // The remote profile wins on load, so let the pending write reach Firestore before reloading.
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(300);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast');
     await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'xlarge');
@@ -140,6 +140,37 @@ test.describe('blocking setup', () => {
     await page.getByText('Off', { exact: true }).click();
     await expect(page.getByText('Blocking is off for this session')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start focus' })).toBeEnabled();
+  });
+});
+
+test.describe('always blocked websites', () => {
+  test('saves sites, protects them with a password and asks for it before loosening', async ({ page }) => {
+    await signUp(page);
+    await page.getByRole('link', { name: 'Blocklists', exact: true }).click();
+
+    await page.getByLabel('Websites to always block').fill('reddit.com\nx.com');
+    await page.getByRole('button', { name: 'Save always-blocked sites' }).click();
+    await expect(page.getByText('Saved.')).toBeVisible();
+
+    await page.getByLabel('New password', { exact: true }).fill('tiger');
+    await page.getByLabel('Repeat the new password').fill('tiger');
+    await page.getByRole('button', { name: 'Set password' }).click();
+    await expect(page.getByText('A password protects this list.')).toBeVisible();
+
+    // Adding a site is stricter, so it needs no password; removing one does.
+    await page.getByLabel('Websites to always block').fill('reddit.com\nx.com\nyoutube.com');
+    await page.getByRole('button', { name: 'Save always-blocked sites' }).click();
+    await expect(page.getByText('Saved.')).toBeVisible();
+
+    await page.getByLabel('Websites to always block').fill('reddit.com');
+    await page.getByRole('button', { name: 'Save always-blocked sites' }).click();
+    await page.getByLabel('Enter the lock password').fill('lion');
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.getByText('Wrong password.')).toBeVisible();
+    await page.getByLabel('Enter the lock password').fill('tiger');
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.getByText('Saved.')).toBeVisible();
+    await expect(page.getByLabel('Websites to always block')).toHaveValue('reddit.com');
   });
 });
 

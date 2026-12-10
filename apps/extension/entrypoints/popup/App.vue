@@ -62,6 +62,14 @@ async function act(request: Parameters<typeof send>[0]) {
   failure.value = result.ok ? null : result.reason;
 }
 
+const standingLock = computed(() => (state.value.standing.domains.length > 0 ? state.value.standing.lock : null));
+const confirmingSignOut = shallowRef(false);
+function signOut() {
+  // Signing out would lift the always-on block, so the password guards it too.
+  if (standingLock.value) confirmingSignOut.value = true;
+  else void send({ type: 'sign-out' });
+}
+
 const locked = computed(() => isLockActive(session.value));
 const pending = shallowRef<'pause' | 'stop' | null>(null);
 
@@ -130,9 +138,15 @@ const openOptions = () => browser.runtime.openOptionsPage();
         <span class="text-on-surface-muted">{{ t('extension.signedInAs', { email: state.email ?? '' }) }}</span>
         <span class="flex gap-2">
           <button type="button" class="btn" @click="openOptions">{{ t('extension.openOptions') }}</button>
-          <button type="button" class="btn" @click="send({ type: 'sign-out' })">{{ t('auth.signOut') }}</button>
+          <button type="button" class="btn" @click="signOut">{{ t('auth.signOut') }}</button>
         </span>
       </footer>
+      <LockPrompt
+        v-if="confirmingSignOut && standingLock"
+        :lock="standingLock"
+        @confirm="send({ type: 'sign-out' })"
+        @cancel="confirmingSignOut = false"
+      />
     </template>
 
     <LiveAnnouncer />

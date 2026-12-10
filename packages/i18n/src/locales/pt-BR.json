@@ -314,6 +314,10 @@
       "continue": "Continuar para {domain} por 5 minutos",
       "breathIn": "Inspire",
       "breathOut": "Expire"
+    },
+    "standing": {
+      "title": "Este site está sempre bloqueado",
+      "description": "{domain} está na sua lista de sites sempre bloqueados. Você pode alterar a lista no app Focus, na página de listas de bloqueio."
     }
   },
   "settings": {
@@ -350,5 +354,23 @@
       "cycles": "Ciclos de foco antes da pausa longa",
       "deepWork": "Minutos de trabalho profundo"
     }
+  },
+  "standing": {
+    "title": "Sites sempre bloqueados",
+    "intro": "A extensão do navegador bloqueia estes sites o tempo todo, sem precisar de uma sessão de foco.",
+    "howToBlock": "Como bloquear",
+    "save": "Salvar sites sempre bloqueados",
+    "saved": "Salvo.",
+    "password": {
+      "title": "Senha",
+      "intro": "Opcional. Com uma senha, remover um site, afrouxar o modo, trocar a senha ou sair da conta na extensão exige essa senha.",
+      "new": "Nova senha",
+      "confirm": "Repita a nova senha",
+      "set": "Definir senha",
+      "on": "Uma senha protege esta lista.",
+      "change": "Trocar senha",
+      "remove": "Remover senha"
+    },
+    "sites": "Sites para bloquear sempre"
   }
 }

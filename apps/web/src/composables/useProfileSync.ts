@@ -6,6 +6,8 @@ import { db } from '../lib/firebase';
 import { getDeviceId, timeZone } from '../lib/device';
 import { useAuthStore } from '../stores/auth';
 
+const UNSENT_KEY = 'focus.preferencesUnsent';
+
 const toProfile = (p: Preferences) => ({
   locale: p.locale,
   timeZone: timeZone(),
@@ -25,11 +27,17 @@ export function useProfileSync(): void {
       stops = [];
       if (!uid) return;
 
-      const save = (p: Preferences) => void saveProfile(db, uid, toProfile(p)).catch(() => {});
+      // Until the server acknowledges a local edit it must not be overwritten by the older remote copy.
+      const save = (p: Preferences) => {
+        localStorage.setItem(UNSENT_KEY, '1');
+        void saveProfile(db, uid, toProfile(p))
+          .then(() => localStorage.removeItem(UNSENT_KEY))
+          .catch(() => {});
+      };
       stops.push(
         watchProfile(db, uid, (profile) => {
-          if (profile) prefs.hydrate({ ...profile.settings, locale: profile.locale });
-          else save(prefs.prefs);
+          if (localStorage.getItem(UNSENT_KEY) || !profile) save(prefs.prefs);
+          else prefs.hydrate({ ...profile.settings, locale: profile.locale });
         }),
         prefs.onLocalChange(save),
       );

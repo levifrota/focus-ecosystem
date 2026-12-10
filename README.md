@@ -63,6 +63,8 @@ cd infra/firebase && pnpm exec firebase login && pnpm run deploy:firestore
 
 Pin the extension, open its popup and sign in with your email and password, then start a session with a blocklist that contains a site (for example `example.com`). Visiting the site shows the block page; pausing releases it. In *Mindful pause* mode the page counts down before letting you in. A session started with a password lock asks for that password before the popup can pause or stop it.
 
+**Always-blocked websites.** The *Blocklists* page (in the web app and on the phone) has an *Always blocked websites* section: the extension blocks these sites at all times, with no focus session, either strictly or with a mindful pause. An optional password protects the list: removing a site, loosening the mode, changing the password, or signing out of the extension asks for it. The list is stored in `users/{uid}/settings/standing`, so redeploy the Firestore rules before using it. Websites inside the phone's own browser are not covered; that needs the extension on a desktop browser.
+
 ## Deploy the web app to Cloudflare Pages
 
 1. Push the repository to GitHub and open **Workers & Pages → Create → Pages → Connect to Git** in the Cloudflare dashboard.

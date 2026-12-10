@@ -9,3 +9,4 @@ export * from './stats';
 export * from './devices';
 export * from './syncError';
 export * from './lock';
+export * from './standing';

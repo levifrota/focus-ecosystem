@@ -1,6 +1,7 @@
 import type { BlockMode } from '@focus/core';
 
 export const BLOCK_RULE_BASE = 1;
+export const MINDFUL_RULE_BASE = 50_000;
 export const ALLOW_RULE_BASE = 100_000;
 
 export interface DnrRule {
@@ -16,9 +17,9 @@ export function blockedPageSubstitution(origin: string, domain: string, mode: Bl
 }
 
 /** `requestDomains` also matches subdomains, so `reddit.com` covers `old.reddit.com`. */
-export function buildBlockRules(domains: string[], mode: BlockMode, origin: string): DnrRule[] {
+export function buildBlockRules(domains: string[], mode: BlockMode, origin: string, base = BLOCK_RULE_BASE): DnrRule[] {
   return domains.map((domain, i) => ({
-    id: BLOCK_RULE_BASE + i,
+    id: base + i,
     priority: 1,
     action: {
       type: 'redirect',

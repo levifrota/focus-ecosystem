@@ -42,6 +42,36 @@ async function seedBlocklist(uid: string) {
   });
 }
 
+// The always-on block is managed from the web app and the phone; the test writes it directly (password "focus").
+async function seedStanding(uid: string, mode: 'strict' | 'mindful', domains: string[], locked: boolean) {
+  const text = (value: string) => ({ stringValue: value });
+  const lock = locked
+    ? {
+        mapValue: {
+          fields: {
+            scope: text('list'),
+            salt: text('AAECAwQFBgcICQoLDA0ODw=='),
+            hash: text('TllWe/+q+zA5/RXmBZgV3R7s4RNDSujPWinuRwWBm/A='),
+            iterations: { integerValue: '1000' },
+          },
+        },
+      }
+    : { nullValue: null };
+  const base = `http://localhost:8080/v1/projects/demo-focus/databases/(default)/documents/users/${uid}`;
+  await fetch(`${base}/settings/standing`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer owner' },
+    body: JSON.stringify({
+      fields: {
+        domains: { arrayValue: { values: domains.map(text) } },
+        mode: text(mode),
+        lock,
+        updatedAt: { integerValue: String(Date.now()) },
+      },
+    }),
+  });
+}
+
 // Locks are created on the web app and the phone, so the test plants a locked session (password "focus").
 async function seedLockedSession(uid: string) {
   const now = Date.now();
@@ -205,4 +235,42 @@ test('asks for the lock password before pausing or stopping a locked session', a
   await popup.getByLabel('Enter the lock password').fill('focus');
   await popup.getByRole('button', { name: 'Confirm' }).click();
   await expect(popup.getByRole('button', { name: 'Start focus' })).toBeVisible();
+});
+
+test('blocks always-blocked sites with no session and guards sign-out with the password', async () => {
+  await seedStanding(accountUid, 'strict', ['example.test'], true);
+  const site = await context.newPage();
+  await expect(async () => {
+    await site.goto(SITE);
+    await expect(site.getByRole('heading', { name: 'This site is always blocked' })).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(site.getByRole('button', { name: /Continue to/ })).toHaveCount(0);
+
+  await popup.getByRole('button', { name: 'Sign out' }).click();
+  await popup.getByLabel('Enter the lock password').fill('lion');
+  await popup.getByRole('button', { name: 'Confirm' }).click();
+  await expect(popup.getByText('Wrong password.')).toBeVisible();
+  await popup.getByRole('button', { name: 'Cancel' }).click();
+  await expect(popup.getByText('Signed in as')).toBeVisible();
+  await site.close();
+});
+
+test('a mindful always-blocked site makes you pause and then lets you in', async () => {
+  // The earlier mindful test left a five-minute pass for this site.
+  const [worker] = context.serviceWorkers();
+  await worker!.evaluate(() => chrome.storage.local.remove('allowances'));
+  await seedStanding(accountUid, 'mindful', ['example.test'], false);
+  const site = await context.newPage();
+  const proceed = site.getByRole('button', { name: 'Continue to example.test for 5 minutes' });
+  await expect(async () => {
+    await site.goto(SITE);
+    await expect(proceed).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(proceed).toBeDisabled();
+  await expect(proceed).toBeEnabled({ timeout: 15_000 });
+  await proceed.click();
+  await expect(siteHeading(site)).toBeVisible();
+
+  await seedStanding(accountUid, 'strict', [], false);
+  await site.close();
 });
