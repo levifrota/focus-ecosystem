@@ -54,6 +54,15 @@ Required once per Firebase project; without it the apps sign in but every sessio
 cd infra/firebase && pnpm exec firebase login && pnpm run deploy:firestore
 ```
 
+## Try the browser extension
+
+`pnpm --filter @focus/extension build` produces `apps/extension/.output/chrome-mv3` against your real Firebase project (`.env`); `build:firefox` produces `firefox-mv3`. The `dev` scripts use the emulators instead.
+
+- **Chrome, Edge, Brave:** open `chrome://extensions`, enable *Developer mode*, choose *Load unpacked* and select the `chrome-mv3` folder.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, choose *Load Temporary Add-on* and select `firefox-mv3/manifest.json` (temporary add-ons are removed when Firefox restarts).
+
+Pin the extension, open its popup and sign in with your email and password, then start a session with a blocklist that contains a site (for example `example.com`). Visiting the site shows the block page; pausing releases it. In *Mindful pause* mode the page counts down before letting you in. A session started with a password lock asks for that password before the popup can pause or stop it.
+
 ## Deploy the web app to Cloudflare Pages
 
 1. Push the repository to GitHub and open **Workers & Pages → Create → Pages → Connect to Git** in the Cloudflare dashboard.

@@ -9,6 +9,7 @@ const SITE = `http://example.test:${SITE_PORT}/`;
 let server: http.Server;
 let context: BrowserContext;
 let popup: Page;
+let accountUid = '';
 
 async function createAccount(): Promise<{ email: string; password: string; uid: string }> {
   const email = `ext${Date.now()}${Math.floor(Math.random() * 1e6)}@test.dev`;
@@ -41,6 +42,62 @@ async function seedBlocklist(uid: string) {
   });
 }
 
+// Locks are created on the web app and the phone, so the test plants a locked session (password "focus").
+async function seedLockedSession(uid: string) {
+  const now = Date.now();
+  const int = (value: number) => ({ integerValue: String(value) });
+  const text = (value: string) => ({ stringValue: value });
+  const none = { nullValue: null };
+  const base = `http://localhost:8080/v1/projects/demo-focus/databases/(default)/documents/users/${uid}`;
+  await fetch(`${base}/runtime/activeSession`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer owner' },
+    body: JSON.stringify({
+      fields: {
+        status: text('running'),
+        sessionId: text('locked-session'),
+        mode: text('pomodoro'),
+        phase: text('focus'),
+        cycleIndex: int(1),
+        cyclesPlanned: int(4),
+        startedAt: int(now),
+        phaseStartedAt: int(now),
+        phaseEndsAt: int(now + 25 * 60_000),
+        plannedPhaseMs: int(25 * 60_000),
+        remainingMsAtPause: none,
+        config: {
+          mapValue: {
+            fields: {
+              focusMs: int(25 * 60_000),
+              shortBreakMs: int(5 * 60_000),
+              longBreakMs: int(15 * 60_000),
+              cyclesBeforeLongBreak: int(4),
+              deepWorkMs: int(90 * 60_000),
+            },
+          },
+        },
+        blocklistId: text('bl1'),
+        blockMode: text('strict'),
+        taskId: none,
+        lock: {
+          mapValue: {
+            fields: {
+              scope: text('list'),
+              salt: text('AAECAwQFBgcICQoLDA0ODw=='),
+              hash: text('TllWe/+q+zA5/RXmBZgV3R7s4RNDSujPWinuRwWBm/A='),
+              iterations: int(1000),
+            },
+          },
+        },
+        originDeviceId: text('seed'),
+        version: int(1000),
+        updatedAt: int(now),
+        serverUpdatedAt: { timestampValue: new Date(now).toISOString() },
+      },
+    }),
+  });
+}
+
 test.beforeAll(async () => {
   server = http.createServer((_req, res) => {
     res.setHeader('content-type', 'text/html');
@@ -63,6 +120,7 @@ test.beforeAll(async () => {
   worker.on('console', (message) => console.log('[sw]', message.text()));
 
   const account = await createAccount();
+  accountUid = account.uid;
   await seedBlocklist(account.uid);
 
   popup = await context.newPage();
@@ -128,4 +186,23 @@ test('mindful pause delays access and then returns to the exact page', async () 
   await site.close();
 
   await popup.getByRole('button', { name: 'Stop' }).click();
+});
+
+test('asks for the lock password before pausing or stopping a locked session', async () => {
+  await seedLockedSession(accountUid);
+  await expect(popup.getByText('Locked: pausing or stopping needs your password.')).toBeVisible();
+
+  await popup.getByRole('button', { name: 'Pause' }).click();
+  await popup.getByLabel('Enter the lock password').fill('lion');
+  await popup.getByRole('button', { name: 'Confirm' }).click();
+  await expect(popup.getByText('Wrong password.')).toBeVisible();
+
+  await popup.getByLabel('Enter the lock password').fill('focus');
+  await popup.getByRole('button', { name: 'Confirm' }).click();
+  await expect(popup.getByRole('button', { name: 'Resume' })).toBeVisible();
+
+  await popup.getByRole('button', { name: 'Stop' }).click();
+  await popup.getByLabel('Enter the lock password').fill('focus');
+  await popup.getByRole('button', { name: 'Confirm' }).click();
+  await expect(popup.getByRole('button', { name: 'Start focus' })).toBeVisible();
 });
