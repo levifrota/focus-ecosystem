@@ -246,26 +246,31 @@
     "setupAction": "Set up",
     "intro": "Android needs a few special accesses before Focus can block apps. Each one opens your phone's settings; come back here afterwards.",
     "notAvailable": "App blocking is only available in the Android app.",
-    "disclosure": "Focus uses the accessibility service only to detect which app is open, so it can block the apps you chose during a focus session. It does not read screen content or collect any data.",
+    "disclosure": "Focus uses Usage access to detect which app is open, so it can block the apps you chose during a focus session. It does not read screen content or collect any data.",
     "granted": "Granted",
     "missing": "Not granted",
     "open": "Open settings",
-    "restrictedHint": "If the accessibility option is greyed out, open App info, choose the three-dot menu and select Allow restricted settings.",
+    "restrictedHint": "Only for the optional accessibility service: if its option is greyed out, open App info, choose the three-dot menu and select Allow restricted settings.",
     "appInfo": "Open app info",
     "enable": "Turn on app blocking",
     "disable": "Turn off app blocking",
     "running": "App blocking is on",
     "stopped": "App blocking is off",
-    "needsAccess": "Grant the accessibility or usage access first, then turn blocking on.",
+    "needsAccess": "Grant usage access and display over other apps first, then turn blocking on.",
+    "recommended": "Recommended",
+    "optional": "Optional",
+    "turnOff": "Turn off",
+    "accessibilityWarning": "The accessibility service is on. Banking apps such as Nubank refuse to open while any accessibility service is active. Usage access already blocks apps, so turn the accessibility service off in your phone's settings.",
+    "accessibilityWarningNeedsUsage": "The accessibility service is on. Banking apps such as Nubank refuse to open while it is active. Grant usage access, then turn the accessibility service off.",
     "nativeSignedOut": "This phone is not connected to your account yet, so sessions started on other devices will not block apps here. Sign out and sign in again.",
     "permission": {
       "accessibility": {
         "name": "Accessibility service",
-        "why": "Detects which app is open so it can be blocked instantly."
+        "why": "Slightly faster detection, but banking apps such as Nubank refuse to open while any accessibility service is on. Leave it off unless you need it."
       },
       "usageAccess": {
         "name": "Usage access",
-        "why": "Backup detection when the accessibility service is off."
+        "why": "Detects which app is open. It works alongside banking apps."
       },
       "overlay": {
         "name": "Display over other apps",
@@ -353,6 +358,68 @@
       "longBreak": "Long break minutes",
       "cycles": "Focus cycles before long break",
       "deepWork": "Deep work minutes"
+    },
+    "guide": {
+      "title": "Guide",
+      "replay": "Show the guide again"
+    }
+  },
+  "onboarding": {
+    "progress": "Step {current} of {total}",
+    "tip": "Tip:",
+    "open": "Open {page}",
+    "skip": "Skip guide",
+    "back": "Back",
+    "next": "Next",
+    "done": "Got it",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to Focus",
+        "body": "Focus helps you work without distractions: one timer that every device follows, plus tasks, habits and blocking. This short guide shows how everything works.",
+        "tip": "You can skip it now and reopen it any time from Settings."
+      },
+      "blocklists": {
+        "title": "Choose what to block",
+        "page": "Blocklists",
+        "body": "A blocklist is a set of websites (and, on Android, apps) that get blocked during a focus session. On the Blocklists page type a name, add one domain per line and save.",
+        "tip": "Start small: the two or three sites that distract you most."
+      },
+      "timer": {
+        "title": "Start a focus session",
+        "page": "Timer",
+        "body": "On the Timer page pick Pomodoro (focus and break cycles) or Deep work (one long block), choose a blocklist and a blocking mode, then press Start focus. You can pause, resume and stop from any of your devices.",
+        "tip": "Strict blocks outright, while Mindful pause asks you to stop and breathe first. You can also lock a session with a password."
+      },
+      "tasks": {
+        "title": "Plan your work with tasks",
+        "page": "Tasks",
+        "body": "Add a task with a Pomodoro estimate. Choose Focus on this task to start a session for it and mark it as done when you finish.",
+        "tip": "One pomodoro is one focus block, so estimates show how long a task really takes."
+      },
+      "habits": {
+        "title": "Build habits",
+        "page": "Habits",
+        "body": "Create a habit and choose how it completes: by hand, or automatically after a number of focus minutes or sessions per day. Your streak counts consecutive days.",
+        "tip": "Automatic habits update themselves as you finish focus sessions."
+      },
+      "insights": {
+        "title": "See your progress",
+        "page": "Insights",
+        "body": "Insights shows your focus time over the last 7 days, completed sessions, best day and current streak. The chart comes with a table of the same numbers.",
+        "tip": "Check it at the end of the week to see which days work best for you."
+      },
+      "android": {
+        "title": "Block apps on your phone",
+        "page": "App blocking",
+        "body": "Grant Usage access and Display over other apps, then turn on app blocking. Leave the accessibility service off: banking apps such as Nubank refuse to open while it is on.",
+        "tip": "On the same page pick apps for the conscious pause and apps that stay allowed during a phone lock."
+      },
+      "settings": {
+        "title": "Make it yours",
+        "page": "Settings",
+        "body": "Settings has color themes (including colorblind friendly and high contrast), text size, language, screen reader timer announcements and the timer durations.",
+        "tip": "You can reopen this guide from Settings whenever you want a refresher."
+      }
     }
   },
   "standing": {

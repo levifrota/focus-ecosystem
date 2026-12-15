@@ -33,14 +33,18 @@ watch(lockApps, (packages) => {
 interface Row {
   kind: Exclude<PermissionKind, 'appInfo'>;
   granted: boolean;
+  badge?: 'recommended' | 'optional';
 }
+// Banking apps refuse to run while an accessibility service is on, so usage access leads and accessibility is opt-in.
 const rows = computed<Row[]>(() => [
-  { kind: 'accessibility', granted: blocker.permissions.value.accessibility },
-  { kind: 'usageAccess', granted: blocker.permissions.value.usageAccess },
+  { kind: 'usageAccess', granted: blocker.permissions.value.usageAccess, badge: 'recommended' },
   { kind: 'overlay', granted: blocker.permissions.value.overlay },
   { kind: 'notifications', granted: blocker.permissions.value.notifications },
   { kind: 'batteryOptimization', granted: blocker.permissions.value.batteryOptimization },
+  { kind: 'accessibility', granted: blocker.permissions.value.accessibility, badge: 'optional' },
 ]);
+// An enabled accessibility service is what makes banking apps treat this phone as suspicious.
+const showsAction = (row: Row) => !row.granted || row.kind === 'accessibility';
 
 const toggle = () => (blocker.enabled.value ? blocker.disable() : blocker.enable());
 </script>
@@ -57,10 +61,18 @@ const toggle = () => (blocker.enabled.value ? blocker.disable() : blocker.enable
       <span aria-hidden="true">⚠ </span>{{ t('android.nativeSignedOut') }}
     </p>
 
+    <p v-if="blocker.permissions.value.accessibility" role="alert" class="panel font-semibold text-warning">
+      <span aria-hidden="true">⚠ </span
+      >{{ blocker.permissions.value.usageAccess ? t('android.accessibilityWarning') : t('android.accessibilityWarningNeedsUsage') }}
+    </p>
+
     <ul>
       <li v-for="row in rows" :key="row.kind" class="row">
         <div class="min-w-0 flex-1 basis-48">
-          <p class="font-semibold">{{ t(`android.permission.${row.kind}.name`) }}</p>
+          <p class="font-semibold">
+            {{ t(`android.permission.${row.kind}.name`) }}
+            <span v-if="row.badge" class="text-sm font-normal text-on-surface-muted">({{ t(`android.${row.badge}`) }})</span>
+          </p>
           <p class="text-sm text-on-surface-muted">{{ t(`android.permission.${row.kind}.why`) }}</p>
           <p class="font-semibold" :class="row.granted ? 'text-success' : 'text-warning'">
             <span aria-hidden="true">{{ row.granted ? '✓' : '○' }}</span>
@@ -68,13 +80,13 @@ const toggle = () => (blocker.enabled.value ? blocker.disable() : blocker.enable
           </p>
         </div>
         <button
-          v-if="!row.granted"
+          v-if="showsAction(row)"
           type="button"
           class="btn"
-          :aria-label="`${t('android.open')}: ${t(`android.permission.${row.kind}.name`)}`"
+          :aria-label="`${row.granted ? t('android.turnOff') : t('android.open')}: ${t(`android.permission.${row.kind}.name`)}`"
           @click="blocker.request(row.kind)"
         >
-          {{ t('android.open') }}
+          {{ row.granted ? t('android.turnOff') : t('android.open') }}
         </button>
       </li>
     </ul>

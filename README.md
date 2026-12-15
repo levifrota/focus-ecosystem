@@ -87,13 +87,15 @@ Pin the extension, open its popup and sign in with your email and password, then
 
 ## Android app (sideloaded APK)
 
-`apps/web` is wrapped with Capacitor; the Kotlin plugin in `packages/capacitor-focus-blocker` detects the foreground app (accessibility service, usage-access fallback), shows the strict or mindful block screen, and follows the shared session with the native Firestore SDK from a foreground service.
+`apps/web` is wrapped with Capacitor; the Kotlin plugin in `packages/capacitor-focus-blocker` detects the foreground app (usage access by default, optional accessibility service), shows the strict or mindful block screen, and follows the shared session with the native Firestore SDK from a foreground service.
 
 1. Install the Android SDK (Android Studio or the command-line tools) and JDK 21, and export `ANDROID_HOME` (or create `apps/web/android/local.properties` with `sdk.dir=...`).
 2. Create an Android app with id `app.focus.mobile` in the Firebase console and save its `google-services.json` at `apps/web/android/app/google-services.json` (git-ignored). Enable Email/Password and Google sign-in. Google sign-in only works for builds whose signing certificate is registered: add the SHA-1 of the debug keystore (`keytool -list -v -keystore ~/.android/debug.keystore -storepass android`) and of the release keystore under **Project settings > Your apps > SHA certificate fingerprints**, then download `google-services.json` again.
 3. Put the Firebase web settings and the optional release keystore details in `.env` (see `.env.example`).
 4. `pnpm --filter @focus/web android:debug` builds `apps/web/android/app/build/outputs/apk/debug/app-debug.apk`; `android:release` builds the signed release APK. Install it with `adb install` or by opening the file on the phone.
 5. In the app open **Android > App blocking** and grant each access. On Android 13 or newer, sideloaded apps also need **App info > Allow restricted settings** before the accessibility service can be enabled.
+
+**Banking apps refuse to open (for example Nubank).** Banking apps treat any enabled accessibility service as a possible remote-control malware and refuse to run while one is on. Focus therefore detects apps with **Usage access** and only uses the accessibility service if you turn it on yourself. Grant *Usage access* and *Display over other apps*, then switch the *Accessibility service* off in the phone settings (the app warns you while it is on). Blocking keeps working through the usage-access detector, with up to about a second of extra delay.
 
 **Phone lock.** On the timer, *Lock with a password* starts a session that blocks either your blocklist apps or every app except calls, messages, the clock and the extras you pick under **Android > Allowed during a phone lock**. The password is typed at the start of each lock; only a salted PBKDF2 hash is stored in the session. Pausing or stopping from the web app or the extension needs it, and on the phone the lock screen offers *Unlock with password* (this opens the phone for that session only). Settings stays reachable, so the lock is friction rather than tamper-proof. Deploy the updated Firestore rules before using it (`cd infra/firebase && pnpm run deploy:firestore`).
 

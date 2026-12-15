@@ -72,7 +72,9 @@ object Enforcer {
             .putExtra(BlockActivity.EXTRA_DELAY_SEC, delaySec)
             .putExtra(BlockActivity.EXTRA_LOCKED, locked)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        context.startActivity(intent)
+        // Android may refuse background launches; say so instead of failing silently.
+        runCatching { context.startActivity(intent) }
+            .onFailure { Log.e("FocusBlocker", "could not open the block screen for $packageName", it) }
     }
 
     private const val DEBOUNCE_MS = 1_500L

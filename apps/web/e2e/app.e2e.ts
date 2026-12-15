@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-async function signUp(page: Page) {
+/** The first-run guide is a modal that covers the page, so tests skip it unless they are about it. */
+async function signUp(page: Page, { guide = false } = {}) {
+  if (!guide) await page.addInitScript(() => localStorage.setItem('focus.onboarding', '1'));
   await page.goto('/');
   await expect(page).toHaveURL(/sign-in/);
   const email = `user${Date.now()}${Math.floor(Math.random() * 1e6)}@test.dev`;
@@ -11,7 +13,9 @@ async function signUp(page: Page) {
   await page.getByLabel('Password', { exact: true }).fill('secret12');
   await page.getByLabel('Confirm password').fill('secret12');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Focus timer' })).toBeVisible();
+  // With the guide open the page behind it is inert, so wait for the guide instead of the timer heading.
+  if (guide) await expect(page.getByRole('dialog', { name: 'Guide' })).toBeVisible();
+  else await expect(page.getByRole('heading', { name: 'Focus timer' })).toBeVisible();
 }
 
 /** Blocking needs a list to act on, so sessions can only start once one exists. */
@@ -283,5 +287,44 @@ test.describe('accessibility', () => {
       );
       expect(overflow, `${route} scrolls horizontally`).toBeLessThanOrEqual(0);
     }
+  });
+});
+
+test.describe('first-run guide', () => {
+  test('opens after the first sign-up, walks through every step and does not return', async ({ page }) => {
+    await signUp(page, { guide: true });
+    const guide = page.getByRole('dialog', { name: 'Guide' });
+    await expect(guide).toBeVisible();
+    await expect(guide.getByText('Step 1 of 7')).toBeVisible();
+
+    for (const title of ['Choose what to block', 'Start a focus session', 'Plan your work with tasks']) {
+      await guide.getByRole('button', { name: 'Next' }).click();
+      await expect(page.getByRole('heading', { name: title })).toBeFocused();
+    }
+    await guide.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('heading', { name: 'Start a focus session' })).toBeFocused();
+
+    const { violations } = await a11y(page);
+    expect(violations.map((v) => `${v.id} ${v.nodes[0]?.target}`)).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Focus timer' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeHidden();
+  });
+
+  test('can be reopened from Settings and its shortcut goes to the page it explains', async ({ page }) => {
+    await signUp(page);
+    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    await page.getByRole('button', { name: 'Show the guide again' }).click();
+    const guide = page.getByRole('dialog', { name: 'Guide' });
+    await expect(guide).toBeVisible();
+
+    await guide.getByRole('button', { name: 'Next' }).click();
+    await guide.getByRole('link', { name: 'Open Blocklists' }).click();
+    await expect(page).toHaveURL(/blocklists/);
+    await expect(page.getByRole('dialog')).toBeHidden();
   });
 });

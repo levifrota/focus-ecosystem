@@ -246,26 +246,31 @@
     "setupAction": "Configurar",
     "intro": "O Android exige alguns acessos especiais antes que o Focus possa bloquear apps. Cada um abre as configurações do celular; volte aqui depois.",
     "notAvailable": "O bloqueio de apps só está disponível no aplicativo Android.",
-    "disclosure": "O Focus usa o serviço de acessibilidade apenas para detectar qual app está aberto e bloquear os apps que você escolheu durante uma sessão de foco. Ele não lê o conteúdo da tela nem coleta dados.",
+    "disclosure": "O Focus usa o Acesso de uso para detectar qual app está aberto e bloquear os apps que você escolheu durante uma sessão de foco. Ele não lê o conteúdo da tela nem coleta dados.",
     "granted": "Concedido",
     "missing": "Não concedido",
     "open": "Abrir configurações",
-    "restrictedHint": "Se a opção de acessibilidade estiver desativada, abra as Informações do app, toque no menu de três pontos e selecione Permitir configurações restritas.",
+    "restrictedHint": "Apenas para o serviço de acessibilidade opcional: se a opção dele estiver desativada, abra as Informações do app, toque no menu de três pontos e selecione Permitir configurações restritas.",
     "appInfo": "Abrir informações do app",
     "enable": "Ativar bloqueio de apps",
     "disable": "Desativar bloqueio de apps",
     "running": "O bloqueio de apps está ativado",
     "stopped": "O bloqueio de apps está desativado",
-    "needsAccess": "Conceda primeiro a acessibilidade ou o acesso de uso e depois ative o bloqueio.",
+    "needsAccess": "Conceda primeiro o acesso de uso e a exibição sobre outros apps e depois ative o bloqueio.",
+    "recommended": "Recomendado",
+    "optional": "Opcional",
+    "turnOff": "Desativar",
+    "accessibilityWarning": "O serviço de acessibilidade está ligado. Apps de banco, como o Nubank, se recusam a abrir enquanto qualquer serviço de acessibilidade estiver ativo. O Acesso de uso já bloqueia apps, então desligue o serviço de acessibilidade nas configurações do celular.",
+    "accessibilityWarningNeedsUsage": "O serviço de acessibilidade está ligado. Apps de banco, como o Nubank, se recusam a abrir enquanto ele estiver ativo. Conceda o Acesso de uso e depois desligue o serviço de acessibilidade.",
     "nativeSignedOut": "Este celular ainda não está conectado à sua conta, então sessões iniciadas em outros dispositivos não bloquearão apps aqui. Saia e entre novamente.",
     "permission": {
       "accessibility": {
         "name": "Serviço de acessibilidade",
-        "why": "Detecta qual app está aberto para bloqueá-lo na hora."
+        "why": "Detecção um pouco mais rápida, mas apps de banco, como o Nubank, se recusam a abrir enquanto qualquer serviço de acessibilidade estiver ligado. Deixe desligado, a menos que precise."
       },
       "usageAccess": {
         "name": "Acesso de uso",
-        "why": "Detecção alternativa quando o serviço de acessibilidade está desligado."
+        "why": "Detecta qual app está aberto. Funciona junto com apps de banco."
       },
       "overlay": {
         "name": "Exibir sobre outros apps",
@@ -353,6 +358,68 @@
       "longBreak": "Minutos da pausa longa",
       "cycles": "Ciclos de foco antes da pausa longa",
       "deepWork": "Minutos de trabalho profundo"
+    },
+    "guide": {
+      "title": "Guia",
+      "replay": "Mostrar o guia novamente"
+    }
+  },
+  "onboarding": {
+    "progress": "Passo {current} de {total}",
+    "tip": "Dica:",
+    "open": "Abrir {page}",
+    "skip": "Pular guia",
+    "back": "Voltar",
+    "next": "Próximo",
+    "done": "Entendi",
+    "steps": {
+      "welcome": {
+        "title": "Boas-vindas ao Focus",
+        "body": "O Focus ajuda você a trabalhar sem distrações: um timer que todos os dispositivos acompanham, além de tarefas, hábitos e bloqueio. Este guia rápido mostra como tudo funciona.",
+        "tip": "Você pode pular agora e abrir o guia de novo a qualquer momento nas Configurações."
+      },
+      "blocklists": {
+        "title": "Escolha o que bloquear",
+        "page": "Listas de bloqueio",
+        "body": "Uma lista de bloqueio reúne sites (e, no Android, apps) que ficam bloqueados durante uma sessão de foco. Na página Listas de bloqueio digite um nome, coloque um domínio por linha e salve.",
+        "tip": "Comece pequeno: os dois ou três sites que mais distraem você."
+      },
+      "timer": {
+        "title": "Inicie uma sessão de foco",
+        "page": "Timer",
+        "body": "Na página Timer escolha Pomodoro (ciclos de foco e pausa) ou Trabalho profundo (um bloco longo), selecione uma lista de bloqueio e um modo de bloqueio e toque em Iniciar foco. Você pode pausar, retomar e parar em qualquer dispositivo.",
+        "tip": "O modo Rígido bloqueia de vez, já a Pausa consciente pede que você pare e respire antes. Você também pode travar a sessão com uma senha."
+      },
+      "tasks": {
+        "title": "Planeje seu trabalho com tarefas",
+        "page": "Tarefas",
+        "body": "Adicione uma tarefa com uma estimativa em pomodoros. Escolha Focar nesta tarefa para iniciar uma sessão para ela e marque como concluída ao terminar.",
+        "tip": "Um pomodoro é um bloco de foco, então as estimativas mostram quanto tempo uma tarefa realmente leva."
+      },
+      "habits": {
+        "title": "Crie hábitos",
+        "page": "Hábitos",
+        "body": "Crie um hábito e escolha como ele é concluído: manualmente ou automaticamente após uma quantidade de minutos ou sessões de foco por dia. A sequência conta dias seguidos.",
+        "tip": "Hábitos automáticos se atualizam sozinhos conforme você termina sessões de foco."
+      },
+      "insights": {
+        "title": "Acompanhe seu progresso",
+        "page": "Resumo",
+        "body": "O Resumo mostra seu tempo de foco nos últimos 7 dias, as sessões concluídas, o melhor dia e a sequência atual. O gráfico vem com uma tabela com os mesmos números.",
+        "tip": "Confira no fim da semana para descobrir quais dias rendem mais para você."
+      },
+      "android": {
+        "title": "Bloqueie apps no celular",
+        "page": "Bloqueio de apps",
+        "body": "Conceda o Acesso de uso e a exibição sobre outros apps e ative o bloqueio de apps. Deixe o serviço de acessibilidade desligado: apps de banco, como o Nubank, se recusam a abrir enquanto ele estiver ligado.",
+        "tip": "Na mesma página escolha os apps da pausa consciente e os que continuam liberados durante o bloqueio do celular."
+      },
+      "settings": {
+        "title": "Deixe do seu jeito",
+        "page": "Configurações",
+        "body": "As Configurações têm temas de cores (inclusive para daltonismo e alto contraste), tamanho do texto, idioma, avisos do timer para leitores de tela e as durações do timer.",
+        "tip": "Você pode abrir este guia de novo nas Configurações sempre que quiser rever."
+      }
     }
   },
   "standing": {

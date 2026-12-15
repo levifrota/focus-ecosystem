@@ -5,8 +5,10 @@ import { RouterLink, RouterView } from 'vue-router';
 import { FocusBlocker } from '@focus/capacitor-focus-blocker';
 import { LiveAnnouncer, useAnnouncer, usePreferencesStore, useTimerAnnouncements } from '@focus/ui';
 import AppIcon from './components/AppIcon.vue';
+import OnboardingGuide from './components/OnboardingGuide.vue';
 import { useAuthStore } from './stores/auth';
 import { useFocusStore } from './stores/focus';
+import { useOnboarding } from './composables/useOnboarding';
 import { useProfileSync } from './composables/useProfileSync';
 import { buildUiConfig } from './native/uiConfig';
 import { isNative } from './native/platform';
@@ -18,6 +20,16 @@ const preferences = usePreferencesStore();
 const { announce } = useAnnouncer();
 
 useProfileSync();
+
+// The first time someone signs in on this device the guide opens by itself.
+const onboarding = useOnboarding();
+watch(
+  () => auth.user,
+  (user) => {
+    if (user) onboarding.showIfNew();
+  },
+  { immediate: true },
+);
 
 useTimerAnnouncements({
   session: computed(() => focus.session),
@@ -106,5 +118,6 @@ if (isNative()) {
     <RouterView />
   </main>
 
+  <OnboardingGuide v-if="auth.user" />
   <LiveAnnouncer />
 </template>
