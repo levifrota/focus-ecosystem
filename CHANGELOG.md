@@ -1,3 +1,10 @@
+## [1.2.1](https://github.com/levifrota/focus-ecosystem/compare/v1.2.0...v1.2.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **android:** make the usage-access fallback block apps reliably without the accessibility service ([7e8e813](https://github.com/levifrota/focus-ecosystem/commit/7e8e813d70f72641f45a6de8691ac37797f793f7))
+
 # [1.2.0](https://github.com/levifrota/focus-ecosystem/compare/v1.1.0...v1.2.0) (2026-12-10)
 
 
