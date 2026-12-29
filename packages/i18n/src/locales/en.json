@@ -62,6 +62,8 @@
     "pause": "Pause",
     "resume": "Resume",
     "stop": "Stop",
+    "duration": "Focus duration (minutes)",
+    "durationHint": "For this session only. Choose a whole number from 1 to {max}.",
     "remaining": "{time} remaining",
     "mode": {
       "label": "Session type",
@@ -250,6 +252,7 @@
     "granted": "Granted",
     "missing": "Not granted",
     "open": "Open settings",
+    "manage": "Manage settings",
     "restrictedHint": "Only for the optional accessibility service: if its option is greyed out, open App info, choose the three-dot menu and select Allow restricted settings.",
     "appInfo": "Open app info",
     "enable": "Turn on app blocking",
@@ -284,6 +287,11 @@
         "name": "Unrestricted battery use",
         "why": "Stops your phone from shutting the blocker down in the background."
       }
+    },
+    "bank": {
+      "title": "Banking app compatibility",
+      "instructions": "If a banking app closes or warns about Focus, grant usage access, then open Accessibility settings and turn off the Focus service. Keep display over other apps enabled for blocking. Remove your banking apps from blocklists and conscious pause apps; add them to the phone lock allowed list if needed.",
+      "limitations": "Usage access can be slower or less reliable. Some banks also object to overlay permission or other settings; if the problem continues, turn off app blocking and revoke display over other apps, or contact your bank. Blocking will not work without that permission."
     },
     "apps": {
       "choose": "Choose apps",

@@ -151,7 +151,7 @@ export const useFocusStore = defineStore('focus', () => {
     blocklistId,
     remainingMs: remaining,
     blocking,
-    start: (mode: SessionMode, taskId: string | null = null, lock: LockInfo | null = null) =>
+    start: (mode: SessionMode, taskId: string | null = null, lock: LockInfo | null = null, config: TimerConfig = timerConfig.value) =>
       run((at) => (cur) => ({
         next: startSession(
           cur,
@@ -159,7 +159,7 @@ export const useFocusStore = defineStore('focus', () => {
             sessionId: crypto.randomUUID(),
             mode,
             deviceId,
-            config: timerConfig.value,
+            config,
             blocklistId: blocklistId.value,
             blockMode: lock ? 'strict' : blockMode.value,
             taskId,
