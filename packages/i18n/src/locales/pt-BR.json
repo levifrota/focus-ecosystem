@@ -62,6 +62,8 @@
     "pause": "Pausar",
     "resume": "Retomar",
     "stop": "Parar",
+    "duration": "Duração do foco (minutos)",
+    "durationHint": "Somente para esta sessão. Escolha um número inteiro de 1 a {max}.",
     "remaining": "{time} restantes",
     "mode": {
       "label": "Tipo de sessão",
@@ -250,6 +252,7 @@
     "granted": "Concedido",
     "missing": "Não concedido",
     "open": "Abrir configurações",
+    "manage": "Gerenciar configurações",
     "restrictedHint": "Apenas para o serviço de acessibilidade opcional: se a opção dele estiver desativada, abra as Informações do app, toque no menu de três pontos e selecione Permitir configurações restritas.",
     "appInfo": "Abrir informações do app",
     "enable": "Ativar bloqueio de apps",
@@ -284,6 +287,11 @@
         "name": "Uso irrestrito da bateria",
         "why": "Impede que o celular encerre o bloqueador em segundo plano."
       }
+    },
+    "bank": {
+      "title": "Compatibilidade com apps bancários",
+      "instructions": "Se um app bancário fechar ou alertar sobre o Focus, conceda acesso de uso e desative o serviço do Focus nas configurações de Acessibilidade. Mantenha a permissão de exibir sobre outros apps para o bloqueio. Remova os apps bancários das listas de bloqueio e de pausa consciente; adicione-os à lista de apps liberados durante a trava do celular, se necessário.",
+      "limitations": "O acesso de uso pode ser mais lento ou menos confiável. Alguns bancos também alertam sobre a permissão de sobreposição ou outras configurações; se o problema continuar, desative o bloqueio e revogue a permissão de exibir sobre outros apps, ou contate seu banco. O bloqueio não funciona sem essa permissão."
     },
     "apps": {
       "choose": "Escolher apps",

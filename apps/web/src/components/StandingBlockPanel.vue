@@ -47,6 +47,7 @@ const step = shallowRef<'idle' | 'save' | 'change' | 'remove' | 'newPassword'>('
 const pending = shallowRef<StandingBlock | null>(null);
 const invalid = shallowRef<string[]>([]);
 const saved = shallowRef(false);
+const saving = shallowRef(false);
 const password = shallowRef('');
 const confirmation = shallowRef('');
 const passwordError = shallowRef<'tooShort' | 'mismatch' | null>(null);
@@ -58,10 +59,17 @@ const modeOptions = [
 
 async function commit(next: StandingBlock) {
   if (!auth.uid) return;
-  await saveStanding(db, auth.uid, next);
-  step.value = 'idle';
-  pending.value = null;
-  saved.value = true;
+  // Firestore can publish the local change before the write is acknowledged.
+  saving.value = true;
+  saved.value = false;
+  try {
+    await saveStanding(db, auth.uid, next);
+    step.value = 'idle';
+    pending.value = null;
+    saved.value = true;
+  } finally {
+    saving.value = false;
+  }
 }
 
 async function save() {
@@ -93,7 +101,7 @@ async function passwordAccepted() {
 </script>
 
 <template>
-  <section class="panel flex flex-col gap-5" aria-labelledby="standing-title">
+  <fieldset class="panel flex min-w-0 flex-col gap-5" aria-labelledby="standing-title" :disabled="saving">
     <div>
       <h2 id="standing-title" class="text-xl font-bold">{{ t('standing.title') }}</h2>
       <p class="text-on-surface-muted">{{ t('standing.intro') }}</p>
@@ -157,5 +165,5 @@ async function passwordAccepted() {
         </div>
       </template>
     </section>
-  </section>
+  </fieldset>
 </template>

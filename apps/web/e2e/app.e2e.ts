@@ -66,6 +66,18 @@ const a11y = (page: Page) =>
   new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
 
 test.describe('focus timer', () => {
+  test('uses a custom duration for one session without changing the saved default', async ({ page }) => {
+    await signUp(page);
+    await page.getByText('Off', { exact: true }).click();
+    await page.getByLabel('Focus duration (minutes)').fill('40');
+    await page.getByRole('button', { name: 'Start focus' }).click();
+    await expect(page.getByRole('timer')).toHaveAttribute('aria-label', /Focus\. 40:00 remaining/);
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(page.getByLabel('Focus duration (minutes)')).toHaveValue('25');
+    await page.reload();
+    await expect(page.getByLabel('Focus duration (minutes)')).toHaveValue('25');
+  });
+
   test('starts, pauses, resumes and stops a session with accessible status', async ({ page }) => {
     await signUpWithBlocklist(page);
 

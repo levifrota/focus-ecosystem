@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, watchEffect } from 'vue';
+import { computed, onMounted, shallowRef, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChoiceGroup, FocusDial, LockPrompt } from '@focus/ui';
 import type { BlockMode, LockScope, SessionMode } from '@focus/core';
@@ -30,6 +30,18 @@ onMounted(() => {
 const needsSetup = computed(() => native && blocker.ready.value && !blocker.enabled.value);
 
 const mode = shallowRef<SessionMode>('pomodoro');
+const durationMinutes = shallowRef(focus.timerConfig.focusMs / 60_000);
+function resetDuration() {
+  durationMinutes.value = (mode.value === 'deepWork' ? focus.timerConfig.deepWorkMs : focus.timerConfig.focusMs) / 60_000;
+}
+watch(mode, resetDuration);
+watch(() => focus.session.status, (status, previous) => {
+  if (status === 'idle' && previous !== 'idle') resetDuration();
+});
+const maxDuration = computed(() => mode.value === 'deepWork' ? 480 : 180);
+const validDuration = computed(() =>
+  Number.isInteger(durationMinutes.value) && durationMinutes.value >= 1 && durationMinutes.value <= maxDuration.value,
+);
 const lockEnabled = shallowRef(false);
 const lockScope = shallowRef<LockScope>('list');
 const lockPassword = shallowRef('');
@@ -45,7 +57,7 @@ watchEffect(() => {
   if (!blocksSomething.value || listsLoading.value || plannedList.value) return;
   focus.blocklistId = blocklists.value[0]?.id ?? null;
 });
-const canStart = computed(() => focus.loaded && (!needsList.value || plannedList.value !== null));
+const canStart = computed(() => focus.loaded && validDuration.value && (!needsList.value || plannedList.value !== null));
 const isIdle = computed(() => focus.session.status === 'idle');
 
 const modeOptions = computed(() => [
@@ -57,13 +69,15 @@ const scopeOptions = computed(() =>
 );
 
 async function submit() {
+  if (!canStart.value) return;
   let lock = null;
   if (lockEnabled.value) {
     lockError.value = lockPassword.value.length < 4 ? 'tooShort' : lockPassword.value !== lockConfirm.value ? 'mismatch' : null;
     if (lockError.value) return;
     lock = await createLock(lockPassword.value, lockScope.value);
   }
-  await focus.start(mode.value, null, lock);
+  const durationKey = mode.value === 'deepWork' ? 'deepWorkMs' : 'focusMs';
+  await focus.start(mode.value, null, lock, { ...focus.timerConfig, [durationKey]: durationMinutes.value * 60_000 });
   lockPassword.value = '';
   lockConfirm.value = '';
 }
@@ -137,6 +151,11 @@ const blockOptions = computed(() =>
 
     <form v-if="isIdle" class="flex w-full flex-col gap-5" @submit.prevent="submit">
       <ChoiceGroup v-model="mode" :legend="t('timer.mode.label')" :options="modeOptions" />
+      <div>
+        <label for="session-duration" class="field-label">{{ t('timer.duration') }}</label>
+        <input id="session-duration" v-model.number="durationMinutes" type="number" min="1" :max="maxDuration" step="1" required class="field" />
+        <p class="text-sm text-on-surface-muted">{{ t('timer.durationHint', { max: maxDuration }) }}</p>
+      </div>
       <ChoiceGroup v-if="!lockEnabled" v-model="focus.blockMode" :legend="t('timer.blockMode.label')" :options="blockOptions" />
       <div v-if="needsList">
         <label for="blocklist" class="field-label">{{ t('timer.blocklist.label') }}</label>

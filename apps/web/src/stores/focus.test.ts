@@ -89,6 +89,15 @@ describe('focus store', () => {
     expect(store.blocking).toBe(true);
   });
 
+  it('uses a one-session duration without changing the saved timer settings', async () => {
+    const store = useFocusStore();
+    const config = { ...store.timerConfig, deepWorkMs: 40 * MIN };
+    await store.start('deepWork', null, null, config);
+    expect(store.session.plannedPhaseMs).toBe(40 * MIN);
+    expect(store.session.config.deepWorkMs).toBe(40 * MIN);
+    expect(store.timerConfig.deepWorkMs).not.toBe(40 * MIN);
+  });
+
   it('pauses, resumes and stops', async () => {
     const store = useFocusStore();
     await store.start('pomodoro');

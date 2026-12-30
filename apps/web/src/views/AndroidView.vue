@@ -43,8 +43,11 @@ const rows = computed<Row[]>(() => [
   { kind: 'batteryOptimization', granted: blocker.permissions.value.batteryOptimization },
   { kind: 'accessibility', granted: blocker.permissions.value.accessibility, badge: 'optional' },
 ]);
-// An enabled accessibility service is what makes banking apps treat this phone as suspicious.
-const showsAction = (row: Row) => !row.granted || row.kind === 'accessibility';
+// Granted access stays reachable: accessibility is what upsets banking apps, and some banks also require revoking others.
+function actionKey(row: Row) {
+  if (!row.granted) return 'android.open';
+  return row.kind === 'accessibility' ? 'android.turnOff' : 'android.manage';
+}
 
 const toggle = () => (blocker.enabled.value ? blocker.disable() : blocker.enable());
 </script>
@@ -80,16 +83,21 @@ const toggle = () => (blocker.enabled.value ? blocker.disable() : blocker.enable
           </p>
         </div>
         <button
-          v-if="showsAction(row)"
           type="button"
           class="btn"
-          :aria-label="`${row.granted ? t('android.turnOff') : t('android.open')}: ${t(`android.permission.${row.kind}.name`)}`"
+          :aria-label="`${t(actionKey(row))}: ${t(`android.permission.${row.kind}.name`)}`"
           @click="blocker.request(row.kind)"
         >
-          {{ row.granted ? t('android.turnOff') : t('android.open') }}
+          {{ t(actionKey(row)) }}
         </button>
       </li>
     </ul>
+
+    <section class="panel flex flex-col gap-2" aria-labelledby="bank-compatibility">
+      <h2 id="bank-compatibility" class="text-xl font-bold">{{ t('android.bank.title') }}</h2>
+      <p>{{ t('android.bank.instructions') }}</p>
+      <p>{{ t('android.bank.limitations') }}</p>
+    </section>
 
     <section class="flex flex-col gap-3" aria-labelledby="mindful-apps">
       <h2 id="mindful-apps" class="text-xl font-bold">{{ t('android.mindful.title') }}</h2>
